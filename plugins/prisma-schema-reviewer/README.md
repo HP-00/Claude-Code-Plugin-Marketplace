@@ -2,8 +2,13 @@
 
 Interactive Prisma schema review with expert guidance on native types, indexes, relations, and referential actions for PostgreSQL.
 
+Works with Prisma ORM 6 and 7 (`schema.prisma`) and Prisma ORM 8 (`contract.prisma`). The reviewer first works out which version a project uses, then gives every recommendation in that version's syntax.
+
+> Prisma ORM 8 is a release candidate (December 2026), so its syntax can still change. The reviewer checks it against the current Prisma docs through Context7 and never suggests moving to Prisma 8 unless you ask.
+
 ## Features
 
+- **Version-aware**: Detects Prisma ORM 6/7 or Prisma ORM 8 and answers in that version's syntax
 - **Interactive Review Process**: Asks clarifying questions before making recommendations
 - **Context7 Integration**: Fetches latest Prisma documentation for accurate advice
 - **Comprehensive Validation**: Checks native types, indexes, relations, constraints, and naming
@@ -117,6 +122,7 @@ claude --plugin-dir /path/to/prisma-schema-reviewer
 Examples:
 - `/prisma-schema-reviewer:review-schema` - Review entire schema
 - `/prisma-schema-reviewer:review-schema prisma/schema.prisma` - Review specific file
+- `/prisma-schema-reviewer:review-schema src/prisma/contract.prisma` - Review a Prisma ORM 8 contract
 - `/prisma-schema-reviewer:review-schema User` - Review specific model
 
 ### Skill Triggers
@@ -127,26 +133,29 @@ The skill activates when you mention:
 - "database design review"
 - "index strategy"
 - "Prisma best practices"
+- "review my Prisma 8 contract"
 
 ## Review Categories
 
 | Category | What It Checks |
 |----------|----------------|
-| Native Types | `@db.VarChar`, `@db.Timestamptz`, `@db.JsonB`, `@db.Decimal` |
-| Indexes | FK indexes, composite ordering, GIN for arrays |
-| Relations | `onDelete` actions, self-references, many-to-many |
-| Constraints | `@@unique`, nullable fields in constraints |
-| Naming | camelCase fields, `*Id` for FKs, `*At` for timestamps |
+| Column Types | Time zones on timestamps, `jsonb` for JSON, money as integer cents or `Decimal` with precision, `varchar(n)` only for real limits (Prisma 7 `@db.*` attributes, Prisma 8 type arguments) |
+| Indexes | FK indexes (manual in Prisma 7, automatic in Prisma 8), duplicates of unique constraints, composite column order, GIN for arrays |
+| Relations | Explicit `onDelete` (the defaults differ between Prisma 7 and 8), `SetNull` on optional FKs, self-relations, many-to-many |
+| Constraints | `@@unique`, nullable fields in constraints, check constraints |
+| Enums, Defaults and Naming | Enum storage, generated ids and timestamps, camelCase fields, `*Id` for FKs, `*At` for timestamps |
 
 ## Reference Files
 
 The plugin includes detailed reference documentation:
 
-- `references/native-types.md` - PostgreSQL native type mappings
-- `references/indexes.md` - Index strategy and GIN indexes
+- `references/prisma-8.md` - Detecting the Prisma version, and reviewing Prisma ORM 8 contracts
+- `references/native-types.md` - PostgreSQL column types in Prisma 7 and Prisma 8 syntax
+- `references/indexes.md` - Index strategy, FK indexes and GIN indexes
 - `references/relations.md` - Relation patterns and self-references
-- `references/referential-actions.md` - onDelete/onUpdate decision tree
-- `examples/good-patterns.prisma` - Complete e-commerce schema example
+- `references/referential-actions.md` - onDelete/onUpdate decision tree and defaults
+- `examples/good-patterns.prisma` - Complete e-commerce schema example (Prisma ORM 7)
+- `examples/good-patterns-v8.prisma` - The same example as a Prisma ORM 8 contract
 
 ## Troubleshooting
 

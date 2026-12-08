@@ -1,7 +1,9 @@
 // =============================================================================
-// GOOD PATTERNS - E-Commerce Schema Reference
+// GOOD PATTERNS - E-Commerce Schema Reference (Prisma ORM 7, schema.prisma)
 // =============================================================================
 // Educational example demonstrating Prisma best practices for PostgreSQL.
+// Prisma ORM 7 syntax (also valid modelling for Prisma 6). For a Prisma ORM 8
+// contract (contract.prisma, `// use prisma-8`) see good-patterns-v8.prisma.
 // Based on patterns from:
 // - Prisma official examples (github.com/prisma/prisma-examples)
 // - Prisma documentation best practices
@@ -16,10 +18,12 @@ generator client {
   moduleFormat = "esm"
 }
 
+// Prisma ORM 7: the connection string lives in prisma.config.ts
+// (`datasource: { url: env("DATABASE_URL") }`), not here, and `directUrl` was
+// removed: point the config's url at the direct connection for migrations.
+// `url`/`directUrl` in this block are Prisma 6 leftovers.
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL") // Required for Neon/serverless
+  provider = "postgresql"
 }
 
 // =============================================================================
@@ -75,7 +79,7 @@ model User {
   cart          CartItem[]
 
   // Indexes for common queries
-  @@index([email])
+  // (no @@index([email]): @unique already creates an index)
   @@index([deletedAt])    // For filtering active users
   @@index([createdAt])
 
@@ -111,9 +115,9 @@ model Address {
   // Orders shipped to this address
   orders      Order[]
 
-  // REQUIRED: Index on foreign key
-  @@index([userId])
-  @@index([isDefault])
+  // FK index: userId leads, so this also serves "the user's default address".
+  // (A boolean like isDefault is not worth an index on its own.)
+  @@index([userId, isDefault])
 
   @@map("addresses")
 }
@@ -137,7 +141,9 @@ model Category {
 
   // Self-referential relation for hierarchy
   parentId    String?
-  // CRITICAL: Self-relations should use SetNull or NoAction
+  // On PostgreSQL a self-relation can use any action; SetNull keeps child
+  // categories when a parent is deleted (needs the optional parentId).
+  // The "self-relations must be NoAction" rule is SQL Server/MongoDB only.
   parent      Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
   children    Category[] @relation("CategoryHierarchy")
 
@@ -150,7 +156,7 @@ model Category {
   // Indexes
   @@index([parentId])
   @@index([isActive, sortOrder])
-  @@index([slug])
+  // (no @@index([slug]): @unique already creates an index)
 
   @@map("categories")
 }
@@ -168,7 +174,7 @@ model Product {
   description String?  @db.Text
   sku         String   @unique @db.VarChar(50)
 
-  // Pricing - ALWAYS use Decimal for money, NEVER @db.Money
+  // Pricing - Decimal (or Int holding cents) for money, NEVER @db.Money
   price       Decimal  @db.Decimal(10, 2)
   compareAt   Decimal? @db.Decimal(10, 2)  // Original price for sales
 
@@ -184,9 +190,10 @@ model Product {
   images      String[] @default([])
   tags        String[] @default([])
 
-  // JSON - ALWAYS use JsonB for indexing and performance
-  attributes  Json?    @db.JsonB  // { "color": "red", "size": "M" }
-  metadata    Json?    @db.JsonB
+  // JSON - Prisma 7's Json is already a jsonb column on PostgreSQL;
+  // only `@db.Json` would give the plain json type
+  attributes  Json?    // { "color": "red", "size": "M" }
+  metadata    Json?
 
   // SEO fields
   metaTitle       String? @db.VarChar(70)
@@ -205,7 +212,7 @@ model Product {
   @@index([isActive, isFeatured])
   @@index([price])
   @@index([createdAt])
-  @@index([sku])
+  // (no @@index([sku]): @unique already creates an index)
 
   // GIN index for array searching
   @@index([tags], type: Gin)
@@ -233,13 +240,12 @@ model ProductCategory {
   product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
-  // Prevent duplicate assignments
+  // Prevent duplicate assignments. Its index leads with productId, so it
+  // also serves as the productId foreign-key index.
   @@unique([productId, categoryId])
 
-  // REQUIRED: Indexes on all foreign keys
-  @@index([productId])
-  @@index([categoryId])
-  @@index([isFeatured])
+  // FK index for categoryId, extended for "featured products in a category"
+  @@index([categoryId, isFeatured])
 
   @@map("product_categories")
 }
@@ -291,10 +297,9 @@ model Order {
   // Indexes for common queries
   @@index([userId])
   @@index([shippingAddressId])
-  @@index([status])
-  @@index([paymentStatus])
-  @@index([orderNumber])
+  @@index([status, createdAt])  // "orders with status X, newest first"
   @@index([createdAt])
+  // (no @@index([orderNumber]): @unique already creates an index)
 
   @@map("orders")
 }
@@ -356,11 +361,11 @@ model Review {
   product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  // One review per user per product
+  // One review per user per product; leads with productId, so it is also
+  // the productId foreign-key index
   @@unique([productId, userId])
 
   // Indexes
-  @@index([productId])
   @@index([userId])
   @@index([isApproved, rating])
 
@@ -385,11 +390,11 @@ model CartItem {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  // One cart item per user per product
+  // One cart item per user per product; leads with userId, so it is also
+  // the userId foreign-key index
   @@unique([userId, productId])
 
   // Indexes
-  @@index([userId])
   @@index([productId])
 
   @@map("cart_items")
@@ -402,14 +407,16 @@ model CartItem {
 // 1. Native Types:
 //    - @db.VarChar(n) for strings with known max
 //    - @db.Text for unlimited content
-//    - @db.Decimal(10,2) for money (NOT @db.Money)
+//    - @db.Decimal(10,2) (or Int cents) for money (NOT @db.Money)
 //    - @db.Timestamptz(6) for timestamps
-//    - @db.JsonB for JSON (NOT @db.Json)
+//    - Json for JSON (already jsonb in Prisma 7; NOT @db.Json)
 //    - @db.Char(2) for fixed-length codes
 //
 // 2. Indexes:
-//    - @@index on ALL foreign keys
-//    - Composite indexes for common query patterns
+//    - Every foreign key is indexed: by its own @@index, or by an
+//      @@unique/@@index whose first column is the FK
+//    - No extra @@index on fields that are already @unique
+//    - Composite indexes for common query patterns (equality columns first)
 //    - GIN index for array searching
 //
 // 3. Relations:
@@ -417,7 +424,7 @@ model CartItem {
 //    - Cascade for child records
 //    - SetNull for optional references
 //    - Restrict for important data protection
-//    - Self-relations use SetNull/NoAction
+//    - Self-relation with SetNull (fine on PostgreSQL)
 //
 // 4. Constraints:
 //    - @@unique on natural identifiers

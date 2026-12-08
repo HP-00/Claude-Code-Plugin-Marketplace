@@ -1,144 +1,158 @@
 # Referential Actions Reference
 
-`onDelete` and `onUpdate` control what happens to related records when parent is modified.
+`onDelete` and `onUpdate` decide what happens to rows that point at a parent row when the parent is deleted, or its key changes. Write them on the `@relation` of the side that holds the foreign key.
 
 ## Action Types
 
-| Action | Behavior | Use Case |
-|--------|----------|----------|
-| `Cascade` | Delete/update related records automatically | Child records that shouldn't exist without parent |
-| `SetNull` | Set FK to NULL when parent deleted | Optional relationships, preserve history |
-| `Restrict` | Prevent deletion if children exist | Protect important data |
-| `NoAction` | Database handles (defers check in PostgreSQL) | Self-relations, complex cascades |
+| Action | Behaviour | Use case |
+|--------|-----------|----------|
+| `Cascade` | Delete or update the related rows too | Child rows that mean nothing without the parent |
+| `SetNull` | Set the foreign key to NULL (the FK must be optional) | Optional links, keeping history |
+| `Restrict` | Refuse the change while related rows exist | Protecting important data |
+| `NoAction` | Like `Restrict`, but the check can be deferred to the end of the transaction if the constraint is deferrable | Same as `Restrict` in most apps |
+| `SetDefault` | Set the foreign key to its column default (which must point at an existing row) | Rare: reassign to a default owner or category |
 
 ## Decision Tree
 
 ```
-Is the child record meaningful without the parent?
+Is the child row meaningful without the parent?
 │
-├── NO → Use Cascade
-│        Example: Delete all UserSkill when User deleted
+├── NO → Cascade
+│        Example: delete a user's UserSkill rows with the user
 │
-└── YES → Should the reference be preserved?
+└── YES → Should the child keep existing, without the link?
           │
-          ├── YES → Use SetNull (field must be nullable!)
-          │         Example: User.referredByUserId → keep user, clear reference
+          ├── YES → SetNull (the FK must be nullable!)
+          │         Example: User.referredByUserId → keep the user, clear the referrer
           │
-          └── NO → Should deletion be prevented?
+          └── NO → Should deleting the parent be refused?
                    │
-                   ├── YES → Use Restrict
-                   │         Example: Can't delete Skill if users have it
+                   ├── YES → Restrict
+                   │         Example: can't delete a Product that has OrderItems
                    │
-                   └── NO → Use NoAction
-                            Example: Self-relations, complex cascades
+                   └── Decide with the user; don't leave it to the default
 ```
+
+This applies to self-relations too: on PostgreSQL a self-relation can use any action (see below).
+
+## Default Behaviours
+
+**The defaults differ between Prisma 7 and Prisma 8, so always write `onDelete` (and `onUpdate` if it matters) explicitly.**
+
+| When omitted | Prisma 6/7 | Prisma 8 |
+|--------------|------------|----------|
+| `onDelete`, required FK | `Restrict` | No clause: PostgreSQL `NO ACTION` |
+| `onDelete`, optional FK | `SetNull` | No clause: PostgreSQL `NO ACTION` |
+| `onUpdate` | `Cascade` | No clause: PostgreSQL `NO ACTION` |
+
+Sources: [Prisma 7 referential actions](https://www.prisma.io/docs/orm/v7/prisma-schema/data-model/relations/referential-actions) ("Referential action defaults"); [Prisma 8 relational data modeling](https://www.prisma.io/docs/orm/data-modeling/relational-databases) ("If you write neither, the foreign key gets neither clause and the database decides what happens").
+
+So a Prisma 7 schema that relies on the implicit `SetNull` or `onUpdate: Cascade` behaves differently once it is ported to Prisma 8 by hand. When reviewing a Prisma 8 contract, ask for an explicit `onUpdate: Cascade` where code changes primary keys.
+
+## Self-Relations and Cycles
+
+On **PostgreSQL**, a self-relation, or a cycle of relations between several models, can use any referential action.
+
+Prisma requires `onDelete: NoAction, onUpdate: NoAction` on one relation in a self-relation or cycle **only on SQL Server and MongoDB** ([Prisma 7 docs: "Special rules for referential actions in SQL Server and MongoDB"](https://www.prisma.io/docs/orm/v7/prisma-schema/data-model/relations/referential-actions)). The error below comes from those databases and is not a PostgreSQL rule:
+
+```
+Error parsing attribute "@relation": A self-relation must have `onDelete` and `onUpdate`
+referential actions set to `NoAction` in one of the @relation attributes.
+```
+
+Prisma 8 has no such rule; it doesn't support SQL Server, and MongoDB is separate.
 
 ## Code Examples
 
-### Cascade (Delete children with parent)
+### Cascade (delete children with the parent)
 
 ```prisma
 model Post {
-  id       Int    @id
-  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  id       Int  @id
   authorId Int
+  author   User @relation(fields: [authorId], references: [id], onDelete: Cascade)
 }
-// When User deleted → all their Posts are automatically deleted
+// When the User is deleted, all their Posts are deleted too
 ```
 
-### SetNull (Preserve child, clear reference)
+### SetNull (keep the child, clear the reference)
 
 ```prisma
 model User {
+  id               String  @id
   referredByUserId String?  // MUST be nullable for SetNull
-  referredByUser   User?    @relation(fields: [referredByUserId], references: [id], onDelete: SetNull)
+  referredBy       User?   @relation("UserReferrals", fields: [referredByUserId], references: [id], onDelete: SetNull)
+  referrals        User[]  @relation("UserReferrals")
 }
-// When referring user deleted → this user remains, referredByUserId becomes NULL
+// When the referrer is deleted, this user stays and referredByUserId becomes NULL
 ```
 
-### Restrict (Prevent deletion)
+### Restrict (refuse the delete)
 
 ```prisma
-model Skill {
-  users UserSkill[]  // Implicit Restrict
+model OrderItem {
+  id        Int     @id
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
 }
-// Cannot delete Skill if any UserSkill records reference it
+// A Product can't be deleted while any OrderItem references it
 ```
 
-### NoAction (Required for self-relations)
-
-```prisma
-model Employee {
-  id        Int        @id
-  managerId Int?
-  manager   Employee?  @relation("management", fields: [managerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  managees  Employee[] @relation("management")
-}
-// Required to break circular dependency in self-relations
-```
-
-## Default Behaviors
-
-If not specified, Prisma applies defaults:
-
-| Relation Type | Default onDelete | Default onUpdate |
-|---------------|------------------|------------------|
-| Required (non-nullable FK) | `Restrict` | `Cascade` |
-| Optional (nullable FK) | `SetNull` | `Cascade` |
-
-**Best Practice**: Always specify explicitly to be clear about intent.
+The action belongs on the FK side (`OrderItem.product`), never on the list side (`Product.orderItems`). In Prisma 8, an action on a list back-relation is an error.
 
 ## Common Patterns
 
-### Join Tables (Cascade both sides)
+### Join tables (Cascade on both sides)
 
 ```prisma
 model UserSkill {
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
 }
-// Delete UserSkill when either User OR Skill is deleted
+// Delete the link row when either the User or the Skill is deleted
 ```
 
-### Analytics (Cascade from parent)
+### Owned data (Cascade from the owner)
 
 ```prisma
 model UserAnalytics {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
-// Delete analytics when User is deleted (no orphan data)
+// No orphaned analytics rows once the User is deleted
 ```
 
-### Referrals (SetNull to preserve history)
+### History (SetNull or Restrict)
 
 ```prisma
-model User {
-  referredByUserId String?
-  referredByUser   User? @relation(fields: [referredByUserId], references: [id], onDelete: SetNull)
+model Order {
+  userId String?
+  user   User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 }
-// If referring user deleted, keep this user but clear the reference
+// Keep orders for accounting after the customer account is deleted
 ```
 
 ## Anti-Patterns
 
 ```prisma
-// BAD: SetNull on non-nullable field
+// BAD: SetNull on a required FK
 model Post {
-  authorId Int  // Non-nullable!
+  authorId Int  // NOT NULL
   author   User @relation(fields: [authorId], references: [id], onDelete: SetNull)
-  // ERROR: Cannot SetNull on required field
+  // Prisma 7 on PostgreSQL: a validation warning, then the delete fails at runtime (NULL into NOT NULL).
+  // Prisma 8: refused when the contract is validated.
 }
 
-// BAD: Missing explicit action
+// BAD: no explicit action
 model Post {
-  author   User @relation(fields: [authorId], references: [id])
-  // Unclear intent - will use default Restrict
+  author User @relation(fields: [authorId], references: [id])
+  // Prisma 7 defaults to Restrict; Prisma 8 to PostgreSQL's NO ACTION. Say what you mean.
 }
 
-// BAD: Self-relation without NoAction
+// NOT a problem on PostgreSQL: self-relation with SetNull or Cascade
 model Employee {
-  manager Employee? @relation(fields: [managerId], references: [id])
-  // ERROR: Self-relation requires NoAction
+  managerId Int?
+  manager   Employee?  @relation("Management", fields: [managerId], references: [id], onDelete: SetNull)
+  reports   Employee[] @relation("Management")
 }
 ```
 
@@ -146,5 +160,6 @@ model Employee {
 
 ```
 Library: /prisma/web
-Query: referential actions onDelete Cascade SetNull Restrict NoAction
+Query (Prisma 7): Prisma ORM 7 referential actions onDelete Cascade SetNull Restrict defaults
+Query (Prisma 8): Prisma ORM 8 contract onDelete onUpdate referential actions
 ```

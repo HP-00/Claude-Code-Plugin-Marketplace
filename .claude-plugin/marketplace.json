@@ -11,7 +11,7 @@
     {
       "name": "prisma-schema-reviewer",
       "source": "./plugins/prisma-schema-reviewer",
-      "description": "Interactive Prisma schema review with expert guidance on native types, indexes, relations, and referential actions for PostgreSQL",
+      "description": "Interactive Prisma schema review for PostgreSQL, for Prisma ORM 6/7 schemas and Prisma ORM 8 contracts: column types, indexes, relations and referential actions",
       "category": "database",
       "keywords": ["prisma", "postgresql", "database", "schema", "review", "best-practices"]
     },
