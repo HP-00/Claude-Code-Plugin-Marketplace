@@ -109,6 +109,6 @@ model GoodExample {
 
 To fetch latest Prisma native types documentation:
 ```
-Library: /prisma/docs
-Topic: PostgreSQL native types @db VarChar Timestamptz JsonB
+Library: /prisma/web
+Query: PostgreSQL native types @db VarChar Timestamptz JsonB
 ```

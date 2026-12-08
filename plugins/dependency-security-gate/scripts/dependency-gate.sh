@@ -16,18 +16,32 @@
 set -uo pipefail
 
 # Read tool-call event JSON from stdin and extract the proposed command.
+# Prefer jq; fall back to python3 so the gate doesn't silently switch itself
+# off on machines without jq.
 INPUT=$(cat)
-COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command // empty' 2>/dev/null)
+if command -v jq >/dev/null 2>&1; then
+  COMMAND=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty' 2>/dev/null)
+elif command -v python3 >/dev/null 2>&1; then
+  COMMAND=$(printf '%s' "$INPUT" | python3 -c 'import json, sys; print((json.load(sys.stdin).get("tool_input") or {}).get("command") or "")' 2>/dev/null)
+else
+  echo "dependency-security-gate: neither jq nor python3 found; the install gate is NOT active." >&2
+  exit 0
+fi
 
 # Empty / unparseable command: pass through (let Claude Code surface real errors).
 [ -z "$COMMAND" ] && exit 0
 
 # ---------------------------------------------------------------------------
-# Inspection allowlist: anchored at line start only (no &&, no ||, no ;).
-# These are the read-only commands the dependency-security-gate skill itself
-# requires Claude (and the dependency-research subagent) to run as part of
-# the security analysis. Without this allowlist, the install regex below
-# would block the analysis from completing.
+# Inspection allowlist. These are the read-only commands the
+# dependency-security-gate skill itself requires Claude (and the
+# dependency-research subagent) to run as part of the security analysis.
+# Without this allowlist, the install regex below would block e.g.
+# `curl -I <release-tarball-url>` before the analysis could complete.
+#
+# The allowlist only applies to a single, unchained command: one line, with
+# no ; & | (so no &&, || or pipes), no backticks and no $( ). Anything
+# chained — e.g. `npm view lodash && npm install lodash` — falls through to
+# the install check below, so the install half is still caught.
 # ---------------------------------------------------------------------------
 INSPECTION_REGEX='^[[:space:]]*('\
 'npm[[:space:]]+(view|search|outdated|audit|ls|list|info)\b|'\
@@ -36,55 +50,96 @@ INSPECTION_REGEX='^[[:space:]]*('\
 'gem[[:space:]]+info[[:space:]]+.*--remote\b|'\
 'curl[[:space:]]+-I\b'\
 ')'
+CHAIN_REGEX='[;&|`]|\$\('
 
-if echo "$COMMAND" | grep -qE "$INSPECTION_REGEX"; then
+if [[ "$COMMAND" != *$'\n'* ]] \
+  && ! grep -qE "$CHAIN_REGEX" <<<"$COMMAND" \
+  && grep -qE "$INSPECTION_REGEX" <<<"$COMMAND"; then
   exit 0
 fi
 
 # ---------------------------------------------------------------------------
-# Install / download trigger regex: anchored at command boundaries (^, &&,
-# ||, ;, |) so chained commands like `cd app && npm install foo` are caught
-# even when the install isn't at the start of the line.
+# Install / download trigger regex. A match is built from five parts, in
+# order:
 #
-# After the boundary, optionally consume a "transparent prefix" — a wrapper
-# command that passes its arguments through to the real command. This catches
-# `sudo apt install`, `nice -n 19 npm install`, `nohup pip install`,
-# `bundle exec pod install`, `bundler exec rake gem-install`. Limited to a
-# closed whitelist of single-word wrapper words PLUS the multi-word
-# `bundle exec` / `bundler exec` form, plus 0-3 flag-like tokens, so we don't
-# accidentally match echoed strings like `echo "sudo apt install"`.
+#   1. BOUNDARY: the start of a line (grep checks each line of a multi-line
+#      command on its own), or one of ; & | ( { ` — which covers &&, ||,
+#      pipes, a background &, $( ), <( ) and subshells. So chained commands
+#      like `cd app && npm install foo` are caught.
+#   2. KEYWORD (optional): a shell keyword that starts a command — then, do,
+#      else, elif, ! — so `if …; then npm install x; fi` is caught.
+#   3. WRAPPER (optional): a "transparent prefix" that runs its arguments as
+#      a command. One word from a closed list (sudo, doas, nice, nohup,
+#      timeout, time, env, command, exec, xargs, stdbuf, ionice) or the
+#      two-word `bundle exec` / `bundler exec`, then 0-3 argument tokens.
+#      Catches `sudo apt install`, `nice -n 19 npm install`,
+#      `echo x | xargs npm install`, `bundle exec pod install`.
+#   4. SHELL_STRING (optional): a shell handed a command string —
+#      `bash -c "npm install x"`, `sh -lc '…'`, `eval "…"`.
+#   5. The install or download command itself, optionally called by path
+#      (`/usr/bin/pip install`, `./node_modules/.bin/npm i`).
+#
+# Requiring a boundary keeps echoed or quoted text such as
+# `echo "sudo apt install"` from matching.
+#
+# This is a guardrail against accidental installs, not a sandbox: a command
+# built at runtime (`$(echo npm) install x`, base64-decoded scripts, a
+# Python or Node one-liner that shells out) will not be recognised.
 # ---------------------------------------------------------------------------
-INSTALL_REGEX='(^|&&|\|\||;|\|)[[:space:]]*(((sudo|nice|nohup|timeout|time|env)|((bundle|bundler)[[:space:]]+exec))([[:space:]]+[^[:space:]]+){0,3}[[:space:]]+)?('\
-'(npm|yarn|pnpm|bun)[[:space:]]+(install|i|add|ci|update|upgrade)\b|'\
+BOUNDARY='(^|[;&|({`])[[:space:]]*'
+KEYWORD='((then|do|else|elif|!)[[:space:]]+)?'
+WRAPPER='(((sudo|doas|nice|nohup|timeout|time|env|command|exec|xargs|stdbuf|ionice)|((bundle|bundler)[[:space:]]+exec))([[:space:]]+[^[:space:]]+){0,3}[[:space:]]+)?'
+CMD_PATH='([[:alnum:]_.~+-]*/)*'
+SHELL_STRING="((${CMD_PATH}(bash|sh|zsh|dash|ksh)[[:space:]]+(-[[:alnum:]-]+[[:space:]]+)*-[[:alnum:]]*c|eval)[[:space:]]+[\"']?)?"
+
+COMMANDS='('\
+'(npm|yarn|pnpm|bun)[[:space:]]+(install|i|add|ci|update|upgrade|up)\b|'\
+'npm[[:space:]]+exec\b|'\
+'yarn[[:space:]]*($|[;&|)])|'\
 '(npx|bunx)[[:space:]]+|'\
+'bun[[:space:]]+x\b|'\
 '(pnpm|yarn)[[:space:]]+dlx[[:space:]]+|'\
 '(pip|pip3)[[:space:]]+install\b|'\
-'python[[:space:]]+-m[[:space:]]+pip[[:space:]]+install\b|'\
+'(python[0-9.]*|py)[[:space:]]+(-[[:alnum:]]+[[:space:]]+)*-m[[:space:]]+pip3?[[:space:]]+install\b|'\
 '(uv|poetry)[[:space:]]+(add|sync|install|update)\b|'\
+'uv[[:space:]]+(pip|tool)[[:space:]]+install\b|'\
 '(uvx|pipx)[[:space:]]+|'\
+'(conda|mamba|micromamba)[[:space:]]+(install|create|update)\b|'\
 'cargo[[:space:]]+(add|install|update)\b|'\
 'gem[[:space:]]+(install|update)\b|'\
 'bundle[[:space:]]+(add|install|update)\b|'\
 '(brew|apt|apt-get|dnf|yum|pacman|port)[[:space:]]+(install|upgrade|-S)\b|'\
-'go[[:space:]]+(get|install)\b|'\
+'go[[:space:]]+(get|install|mod[[:space:]]+download)\b|'\
 'pod[[:space:]]+(install|update|add)\b|'\
 '(curl|wget|aria2c)[[:space:]]+[^|]*(\.tar\.|\.tgz|\.zip|\.7z|\.dmg|\.pkg|\.deb|\.rpm|\.iso|\.bin|\.exe|\.msi|\.run|\.ttf|\.otf|\.woff2?|releases?/download|raw\.githubusercontent\.com|gist\.githubusercontent\.com|github\.com/[^/]+/[^/]+/raw/|\.safetensors|\.gguf|\.onnx|\.mlpackage)|'\
-'curl[[:space:]]+[^;]*\|[[:space:]]*(bash|sh|zsh)|'\
+'(curl|wget)[[:space:]]+[^;]*\|[[:space:]]*(sudo([[:space:]]+-[^[:space:]]+)*[[:space:]]+)?'"${CMD_PATH}"'(bash|sh|zsh)\b|'\
+'(bash|sh|zsh|source|\.)[[:space:]]+[^;&|]*(<\(|\$\()[[:space:]]*(curl|wget)\b|'\
 'huggingface-cli[[:space:]]+download\b|'\
-'git[[:space:]]+clone\b|'\
-'git[[:space:]]+submodule[[:space:]]+(add|update)'\
+'git([[:space:]]+-[cC][[:space:]]+[^[:space:]]+)*[[:space:]]+(clone\b|submodule[[:space:]]+(add|update))'\
 ')'
 
+INSTALL_REGEX="${BOUNDARY}${KEYWORD}${WRAPPER}${SHELL_STRING}${CMD_PATH}${COMMANDS}"
+
 # Non-triggering command: pass through.
-if ! echo "$COMMAND" | grep -qE "$INSTALL_REGEX"; then
+if ! grep -qE "$INSTALL_REGEX" <<<"$COMMAND"; then
   exit 0
 fi
 
 # ---------------------------------------------------------------------------
 # We've matched a triggering command. Block.
 # ---------------------------------------------------------------------------
-PM=$(echo "$COMMAND" | grep -oE '(npm|yarn|pnpm|bun|pip|pip3|uv|poetry|uvx|pipx|cargo|gem|bundle|brew|apt|apt-get|dnf|yum|pacman|port|go|pod|npx|bunx|curl|wget|aria2c|huggingface-cli|git)' | head -1)
-PKG=$(echo "$COMMAND" | sed -E 's/^[[:space:]]*[^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]+([^[:space:]]*).*/\1/' | head -1)
+# Describe the part of the command that matched (not just the first words of
+# the whole command, which for `cd app && npm i foo` would be `&&`).
+MATCH=$(grep -oE "$INSTALL_REGEX" <<<"$COMMAND" | head -1)
+PM=$(grep -oE '\b(npm|npx|yarn|pnpm|bun|bunx|pip3?|uvx?|poetry|pipx|conda|mamba|micromamba|cargo|gem|bundle|brew|apt-get|apt|dnf|yum|pacman|port|go|pod|curl|wget|aria2c|huggingface-cli|git)\b' <<<"$MATCH" | head -1)
+if [[ "$MATCH" == *://* ]]; then
+  # Downloads: the URL is the target.
+  PKG=$(grep -oE '[[:alpha:]][[:alnum:]+.-]*://[^[:space:]"'\''()`]+' <<<"$MATCH" | head -1)
+else
+  # Installs: the first non-flag word after the matched command.
+  REST=${COMMAND#*"$MATCH"}
+  PKG=$(printf '%s\n' "$REST" | head -1 | sed -E 's/[;&|].*//' | grep -oE '[^[:space:]"'\''()`]+' | grep -v '^-' | head -1)
+fi
 REASON="Dependency-security-gate: ${PM:-unknown} ${PKG:-(no target parsed)} requires review per the dependency-security-gate skill."
 
 # Stdout: structured JSON deny (canonical, version-stable signal).

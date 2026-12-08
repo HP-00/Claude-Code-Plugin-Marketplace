@@ -12,11 +12,12 @@ If Claude tries to `npm install`, `pip install`, `cargo install`, `gem install`,
 
 ## Features
 
-- **Cross-package-manager coverage** — npm, yarn, pnpm, bun, pip, uv, poetry, cargo, gem, brew, apt, dnf, go, pod, npx, uvx, pipx (14 managers)
-- **External-download coverage** — `curl`/`wget`/`aria2c` on binary archives, fonts, ML weights (`.safetensors` / `.gguf` / `.onnx` / `.mlpackage`), pipe-to-shell installers (`curl | bash`), `huggingface-cli download`, `git clone` of external repos
-- **Wrapper-prefix-aware** — catches `sudo apt install`, `nice -n 19 npm install`, `nohup pip install`, `bundle exec pod install`
-- **Chained-command-aware** — catches `cd app && npm install foo`, `pip install x ; pip install y`
-- **Inspection allowlist** — read-only commands like `npm view`, `pip index`, `cargo search`, `gem info --remote`, `curl -I` pass through so the analysis itself can run
+- **Cross-package-manager coverage** — npm, yarn, pnpm, bun, pip, uv, poetry, conda/mamba, cargo, gem, brew, apt, dnf, go, pod, npx, uvx, pipx
+- **External-download coverage** — `curl`/`wget`/`aria2c` on binary archives, fonts, ML weights (`.safetensors` / `.gguf` / `.onnx` / `.mlpackage`), pipe-to-shell installers (`curl | bash`, `wget -qO- … | sudo bash`, `bash <(curl …)`, `bash -c "$(curl …)"`), `huggingface-cli download`, `git clone` of external repos
+- **Wrapper-prefix-aware** — catches `sudo apt install`, `nice -n 19 npm install`, `nohup pip install`, `bundle exec pod install`, `… | xargs npm install`, `command npm install`, `bash -c "npm install …"`, `eval "…"`, and commands called by path (`/usr/local/bin/pip install`)
+- **Chained-command-aware** — catches `cd app && npm install foo`, `pip install x ; pip install y`, `if …; then npm install x; fi`, subshells, background `&` and multi-line commands
+- **Inspection allowlist** — read-only commands like `npm view`, `pip index`, `cargo search`, `gem info --remote`, `curl -I` pass through so the analysis itself can run. The allowlist only covers a command run on its own: `npm view lodash && npm install lodash` is still blocked
+- **Regression tests** — `tests/dependency-gate.test.sh` runs ~100 block/allow cases against the hook; CI runs it on every pull request
 - **Subagent for parallel research** — `dependency-research` runs Context7 + Exa MCPs in parallel for sub-second supply-chain analysis when MCPs are installed
 - **Native fallbacks when MCPs are missing** — the subagent automatically falls back to `WebFetch` (canonical registry pages) and `WebSearch` (advisory + GitHub-issue queries) when Context7 or Exa aren't installed; research is slower but still works
 - **2025–2026 threat landscape awareness** — agent explicitly cross-references Shai-Hulud Nov 2025 worm (796 npm packages), DevTap Apr-May 2026 typosquats (`centralogger`, `node-fetch-lite`, etc.), slopsquatting, and 72-hour Package Cooldown Check
@@ -63,6 +64,8 @@ Claude attempts:  npm install lodash
 /plugin marketplace add HP-00/Claude-Code-Plugin-Marketplace
 /plugin install dependency-security-gate@hp-00-plugins
 ```
+
+The hook needs `bash` and either `jq` or `python3` to read the tool call. If neither is installed it prints a warning and lets commands through.
 
 Verify:
 
@@ -244,7 +247,21 @@ The hook's install/download regex lives at the top of `scripts/dependency-gate.s
 
 ### Inspection allowlist
 
-Read-only commands like `npm view`, `pip index`, etc. are explicitly allowlisted (search for `INSPECTION_REGEX`) so the `dependency-research` subagent can run them without being blocked.
+Read-only commands like `npm view`, `pip index`, etc. are explicitly allowlisted (search for `INSPECTION_REGEX`) so the `dependency-research` subagent can run them without being blocked. The allowlist applies only to a single command on one line: anything with `;`, `&`, `|`, backticks or `$( )` goes through the install check instead.
+
+### Testing changes
+
+After editing either regex, run the regression tests:
+
+```shell
+bash plugins/dependency-security-gate/tests/dependency-gate.test.sh
+```
+
+Add a `block '…'` or `allow '…'` line for any command you change the behaviour of.
+
+### Limits
+
+The hook is a guardrail against *accidental* installs, not a sandbox. It matches command text, so it won't recognise a command assembled at runtime (`$(echo npm) install x`), a script that installs things internally, or a Python/Node one-liner that shells out. It can also block a harmless command that merely mentions an install after `;`, `|` or `(` — for example inside a commit message. The skill's instructions still apply in those cases; for stronger guarantees add the optional layers above.
 
 ### Hook timeout
 
