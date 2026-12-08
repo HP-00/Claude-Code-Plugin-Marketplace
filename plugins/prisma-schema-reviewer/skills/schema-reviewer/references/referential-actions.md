@@ -145,6 +145,6 @@ model Employee {
 ## Context7 Query
 
 ```
-Library: /prisma/docs
-Topic: referential actions onDelete Cascade SetNull Restrict NoAction
+Library: /prisma/web
+Query: referential actions onDelete Cascade SetNull Restrict NoAction
 ```

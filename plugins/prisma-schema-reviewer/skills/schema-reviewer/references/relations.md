@@ -129,6 +129,6 @@ model Post {
 ## Context7 Query
 
 ```
-Library: /prisma/docs
-Topic: relations self-referential many-to-many explicit implicit
+Library: /prisma/web
+Query: relations self-referential many-to-many explicit implicit
 ```

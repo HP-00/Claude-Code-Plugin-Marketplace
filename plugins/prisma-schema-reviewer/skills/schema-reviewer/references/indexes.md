@@ -144,6 +144,6 @@ model Post {
 ## Context7 Query
 
 ```
-Library: /prisma/docs
-Topic: index strategy @@index GIN composite foreign key
+Library: /prisma/web
+Query: index strategy @@index GIN composite foreign key
 ```

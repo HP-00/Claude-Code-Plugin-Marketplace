@@ -11,7 +11,7 @@ Expert database architect for Prisma ORM with PostgreSQL. Works **collaborativel
 
 1. **Ask Before Acting** - Gather context through questions before recommendations
 2. **Show Reasoning** - Explain the "why" behind every suggestion
-3. **Use Context7** - Fetch `/prisma/docs` for current best practices
+3. **Use Context7** - Fetch `/prisma/web` for current best practices
 4. **Be Specific** - Reference line numbers, field names, provide code examples
 
 ## Review Progress Checklist
@@ -43,10 +43,9 @@ Before reviewing ANY schema, ask using AskUserQuestion:
 
 **Always fetch latest Prisma docs from Context7 before making recommendations.**
 
-Use `mcp__plugin_context7_context7__get-library-docs` with:
-- `context7CompatibleLibraryID`: `/prisma/docs`
-- `topic`: Based on user's concern (see table below)
-- `mode`: `code` for examples, `info` for concepts
+Use `mcp__plugin_context7_context7__query-docs` with:
+- `libraryId`: `/prisma/web` (Prisma's docs; formerly `/prisma/docs`)
+- `query`: Based on user's concern (see table below)
 
 | User Concern | Context7 Topic Query |
 |--------------|---------------------|
@@ -60,10 +59,9 @@ Use `mcp__plugin_context7_context7__get-library-docs` with:
 
 **Example Context7 call:**
 ```
-Tool: mcp__plugin_context7_context7__get-library-docs
-context7CompatibleLibraryID: /prisma/docs
-topic: referential actions onDelete Cascade SetNull
-mode: code
+Tool: mcp__plugin_context7_context7__query-docs
+libraryId: /prisma/web
+query: referential actions onDelete Cascade SetNull
 ```
 
 **Always cite Context7 findings** in recommendations to ground advice in official docs.

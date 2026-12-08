@@ -84,18 +84,24 @@ You should see `context7` in the list.
 
 ## Plugin Installation
 
-### Option 1: Clone Repository
+### Option 1: From the marketplace (recommended)
+```shell
+/plugin marketplace add HP-00/Claude-Code-Plugin-Marketplace
+/plugin install prisma-schema-reviewer@hp-00-plugins
+```
+
+### Option 2: Clone Repository
 ```bash
 git clone https://github.com/HP-00/Claude-Code-Plugin-Marketplace
 cd Claude-Code-Plugin-Marketplace/plugins/prisma-schema-reviewer
 ```
 
-### Option 2: Copy to Project
+### Option 3: Copy to Project
 ```bash
 cp -r prisma-schema-reviewer /path/to/your/project/.claude-plugin/
 ```
 
-### Option 3: Test Locally
+### Option 4: Test Locally
 ```bash
 claude --plugin-dir /path/to/prisma-schema-reviewer
 ```

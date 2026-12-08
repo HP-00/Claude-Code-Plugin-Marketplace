@@ -5,7 +5,7 @@ allowed-tools:
   - Grep
   - Glob
   - AskUserQuestion
-  - mcp__plugin_context7_context7__get-library-docs
+  - mcp__plugin_context7_context7__query-docs
   - mcp__plugin_context7_context7__resolve-library-id
   - WebFetch
   - Edit
@@ -21,7 +21,7 @@ argument-hint: "[schema-file-path or model-name]"
 
 **Step 2: Follow the skill's Interactive Review Process:**
 - Phase 1: Ask context gathering questions (REQUIRED)
-- Phase 2: Fetch Prisma docs from Context7 (`/prisma/docs`)
+- Phase 2: Fetch Prisma docs from Context7 (`/prisma/web`)
 - Phase 3: Validate against checklist categories
 - Phase 4: Present structured recommendations
 
