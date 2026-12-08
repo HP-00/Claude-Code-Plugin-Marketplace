@@ -1,0 +1,239 @@
+// use prisma-8
+// =============================================================================
+// GOOD PATTERNS - E-Commerce Contract Reference (Prisma ORM 8, contract.prisma)
+// =============================================================================
+// The same domain as good-patterns.prisma (Prisma ORM 7), written as a Prisma
+// ORM 8 contract. `// use prisma-8` must stay the first non-blank line.
+//
+// Prisma ORM 8 is a release candidate (December 2026): syntax can still change
+// between releases. Written against the Prisma ORM 8 docs
+// (prisma.io/docs/orm/contract-authoring/psl-syntax); check it with
+// `prisma contract emit` before copying.
+//
+// No generator or datasource block: the connection and contract path live in
+// prisma.config.ts (`orm: ormConfig({ contract, db })`).
+// =============================================================================
+
+// Named types: one place for each column decision
+types {
+  Email = String(storage: varchar, length: 255)
+  Slug  = String(storage: varchar, length: 100)
+}
+
+// A plain enum is stored as text with a generated CHECK (not a PostgreSQL enum
+// type). Members map names to stored values.
+enum OrderStatus {
+  Pending   = "pending"
+  Paid      = "paid"
+  Shipped   = "shipped"
+  Delivered = "delivered"
+  Cancelled = "cancelled"
+}
+
+// =============================================================================
+// USER - generated ids, timestamps, soft delete, case-insensitive email
+// =============================================================================
+
+model User {
+  id        Uuid                                    @id @onCreate(uuid(7))
+  email     Email
+  name      String?                                 // text: no invented limit
+  deletedAt DateTime?
+
+  // Plain DateTime is timestamptz(3). @default(now()) also fills rows inserted
+  // by raw SQL; @onCreate(now()) sets it from the app for client writes.
+  createdAt DateTime                                @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  profile   UserProfile?
+  addresses Address[]
+  orders    Order[]
+
+  // Case-insensitive uniqueness. The SQL uses column names.
+  @@index(expression: sql`lower(email)`, unique: true, name: "users_email_lower")
+  // Partial index: only live (not soft-deleted) users. camelCase columns need quotes.
+  @@index([createdAt], where: sql`"deletedAt" IS NULL`, name: "users_active_created")
+  @@map("users")
+}
+
+// One-to-one: @unique on the FK (which also serves as its index);
+// the other side (User.profile) is optional.
+model UserProfile {
+  id          Uuid    @id @onCreate(uuid(7))
+  userId      Uuid    @unique
+  bio         String?
+  preferences Jsonb   @default(json`{}`)   // Jsonb, not Json (plain json in Prisma 8)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+// =============================================================================
+// ADDRESS - reuse a composite index as the FK index
+// =============================================================================
+
+model Address {
+  id         Uuid                                  @id @onCreate(uuid(7))
+  userId     Uuid
+  street     String
+  city       String
+  postalCode String(storage: varchar, length: 20)
+  country    String(storage: char, length: 2)      // ISO 3166-1 alpha-2
+  isDefault  Boolean                               @default(false)
+
+  // index: names the index below as this FK's index, so Prisma ORM 8 doesn't
+  // create a second one on userId alone.
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade, index: "addresses_user_default")
+  orders Order[]
+
+  @@index([userId, isDefault], name: "addresses_user_default")
+  @@map("addresses")
+}
+
+// =============================================================================
+// CATEGORY - self-relation
+// =============================================================================
+
+model Category {
+  id        Uuid      @id @onCreate(uuid(7))
+  name      String
+  slug      Slug      @unique
+  sortOrder Int       @default(0)
+  isActive  Boolean   @default(true)
+  parentId  Uuid?
+
+  // Any action works on PostgreSQL. SetNull keeps child categories when a
+  // parent is deleted (parentId is optional, as SetNull requires).
+  // The FK index on parentId is created automatically.
+  parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children Category[] @relation("CategoryHierarchy")
+  products Product[]
+
+  @@index([isActive, sortOrder])
+  @@map("categories")
+}
+
+// =============================================================================
+// PRODUCT - money as integer cents, arrays, JSON, check constraints
+// =============================================================================
+
+model Product {
+  id             Uuid                                  @id @onCreate(uuid(7))
+  sku            String(storage: varchar, length: 50)  @unique
+  slug           Slug                                  @unique
+  name           String
+  description    String?
+
+  // Money: integer minor units (Prisma's money guide); never Float or Money
+  priceCents     Int
+  compareAtCents Int?
+
+  stock          Int                                   @default(0)
+  isActive       Boolean                               @default(true)
+  tags           String[]                              @default([])
+  attributes     Jsonb?                                // { "color": "red", "size": "M" }
+
+  createdAt      DateTime                              @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  categories Category[]
+  orderItems OrderItem[]
+
+  @@index([isActive, createdAt])
+  // GIN only helps raw SQL (@>, &&): the Prisma 8 client has no list filters yet
+  @@index([tags], type: "gin", name: "products_tags_gin")
+  @@check(expression: sql`"priceCents" >= 0`, name: "products_price_not_negative")
+  @@check(expression: sql`stock >= 0`, name: "products_stock_not_negative")
+  @@map("products")
+}
+
+// =============================================================================
+// PRODUCT <-> CATEGORY - explicit many-to-many (no implicit m:n in Prisma 8)
+// =============================================================================
+// @@id is exactly the two FKs, so Product.categories / Category.products
+// navigate through this model. Extra columns are allowed.
+
+model ProductCategory {
+  productId  Uuid
+  categoryId Uuid
+  sortOrder  Int     @default(0)
+  isFeatured Boolean @default(false)
+
+  // The primary key starts with productId, so it serves as that FK's index.
+  // categoryId gets its own index automatically.
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade, index: "product_categories_pkey")
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([productId, categoryId], map: "product_categories_pkey")
+  @@map("product_categories")
+}
+
+// =============================================================================
+// ORDER - Decimal with explicit precision, status listing, checks
+// =============================================================================
+
+model Order {
+  id                Uuid                                  @id @onCreate(uuid(7))
+  orderNumber       String(storage: varchar, length: 20)  @unique
+  userId            Uuid
+  status            OrderStatus                           @default(Pending)
+  shippingAddressId Uuid?
+
+  // Fixed-decimal money; read and written as strings in Prisma 8
+  subtotal          Decimal(precision: 12, scale: 2)
+  tax               Decimal(precision: 12, scale: 2)      @default(0)
+  total             Decimal(precision: 12, scale: 2)
+
+  placedAt          DateTime                              @default(now()) @onCreate(now())
+  paidAt            DateTime?
+
+  // Always explicit: omitted actions mean PostgreSQL NO ACTION in Prisma 8
+  user            User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  shippingAddress Address?  @relation(fields: [shippingAddressId], references: [id], onDelete: SetNull)
+  items           OrderItem[]
+
+  @@index([status, placedAt])  // "orders with status X, newest first"
+  @@check(expression: sql`total >= 0`, name: "orders_total_not_negative")
+  @@map("orders")
+}
+
+// =============================================================================
+// ORDER ITEM - snapshot of the product at purchase time
+// =============================================================================
+
+model OrderItem {
+  id             Uuid   @id @onCreate(uuid(7))
+  orderId        Uuid
+  productId      Uuid
+  productName    String // snapshot: product names can change later
+  quantity       Int
+  unitPriceCents Int
+
+  // The unique constraint starts with orderId, so it serves as that FK's index
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade, index: "order_items_order_product_key")
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, productId], map: "order_items_order_product_key")
+  @@check(expression: sql`quantity > 0`, name: "order_items_quantity_positive")
+  @@map("order_items")
+}
+
+// =============================================================================
+// SUMMARY - what differs from the Prisma ORM 7 example
+// =============================================================================
+//
+// - `// use prisma-8` first; no generator/datasource blocks
+// - Types carry the column: String(storage: varchar, length: n), Uuid, Jsonb,
+//   Decimal(precision, scale); plain DateTime is timestamptz(3)
+// - Generated values use @onCreate(...) / temporal.UpdatedAt; @default is a
+//   database default only
+// - Foreign keys are indexed automatically; `index:` reuses an existing index,
+//   unique constraint or primary key whose first column is the FK
+// - Index types are strings (type: "gin"); partial and expression indexes and
+//   @@check are built in
+// - No implicit many-to-many: the join model's @@id is exactly the two FKs
+// - Referential actions written out: omitted means PostgreSQL NO ACTION
+// - Enums are text + CHECK; use native_enum + pg.enum(X) to keep a PostgreSQL
+//   enum type
+// =============================================================================

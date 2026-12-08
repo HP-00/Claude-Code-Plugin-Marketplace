@@ -35,20 +35,37 @@ jobs:
         run: npm install -g @anthropic-ai/claude-code@2.1.332
 
       - name: Validate marketplace
-        # Checks marketplace.json and the plugins it lists. Exits 1 on
-        # errors; warnings are printed but don't fail the run.
-        run: claude plugin validate .
+        # Checks marketplace.json and the plugins it lists. --strict also
+        # fails on warnings, as the plugin docs advise for CI: among them a
+        # marketplace entry whose version disagrees with plugin.json.
+        run: claude plugin validate --strict .
 
       - name: Validate each plugin directory
         # The per-plugin check catches problems the marketplace-level one can
         # miss (in testing, an invalid plugin.json `name` was only reported
-        # here).
+        # here). --strict fails a plugin.json with no version.
         run: |
           status=0
           for dir in plugins/*/; do
             [ -f "$dir.claude-plugin/plugin.json" ] || continue
             echo "::group::$dir"
-            claude plugin validate "$dir" || status=1
+            claude plugin validate --strict "$dir" || status=1
             echo "::endgroup::"
+          done
+          exit $status
+
+      - name: Check README plugin table versions
+        # Each plugin's version lives in its plugin.json only (see README,
+        # "Versions"). The README table repeats it for GitHub readers, so
+        # fail if the two disagree.
+        run: |
+          status=0
+          for manifest in plugins/*/.claude-plugin/plugin.json; do
+            name=$(jq -r '.name' "$manifest")
+            version=$(jq -r '.version // empty' "$manifest")
+            if ! grep -qF "| [$name](plugins/$name) | $version |" README.md; then
+              echo "::error file=README.md::The plugins table should list $name at version $version (from $manifest)"
+              status=1
+            fi
           done
           exit $status

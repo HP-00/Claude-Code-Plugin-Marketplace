@@ -39,7 +39,7 @@ Once the marketplace is added, install any plugin:
 
 | Plugin | Version | Description | Category |
 |--------|---------|-------------|----------|
-| [prisma-schema-reviewer](plugins/prisma-schema-reviewer) | 1.0.1 | Interactive Prisma schema review with expert guidance on native types, indexes, relations, and referential actions | Database |
+| [prisma-schema-reviewer](plugins/prisma-schema-reviewer) | 1.1.0 | Interactive Prisma schema review for Prisma ORM 6/7 schemas and Prisma ORM 8 contracts: column types, indexes, relations, and referential actions | Database |
 | [dependency-security-gate](plugins/dependency-security-gate) | 1.1.0 | Pre-install security gate: blocks `npm install` / `pip install` / `cargo install` / curl-downloads / `git clone` / HuggingFace pulls and forces a structured 11-item review (delegated to a `dependency-research` subagent) before approving | Security |
 | [minimal-mono-design](plugins/minimal-mono-design) | 1.0.0 | Minimal monochrome design system — Geist Mono, light/dark/system theme via CSS custom properties with FOUC-free init, terminal-styled components. Optimized for Astro + Tailwind 4; explicit guidance for Next.js (App Router), plain HTML/CSS, and other CSS frameworks | Design |
 
@@ -63,6 +63,8 @@ Validate the marketplace structure:
 ```shell
 /plugin validate .
 ```
+
+CI (`.github/workflows/validate.yml`) runs `claude plugin validate --strict` on the marketplace and on every plugin for each pull request, along with the dependency-gate regression tests.
 
 ## Plugin Structure
 
@@ -106,13 +108,25 @@ Add your plugin to `.claude-plugin/marketplace.json`:
       "name": "your-plugin",
       "source": "./plugins/your-plugin",
       "description": "What your plugin does",
-      "version": "1.0.0",
       "category": "productivity",
       "keywords": ["keyword1", "keyword2"]
     }
   ]
 }
 ```
+
+Leave `version` out of the marketplace entry; it belongs in `plugin.json` only (see below). Then add a row for the plugin to the table under [Available Plugins](#available-plugins).
+
+### Versions
+
+A plugin's version is set in **one place: its own `plugin.json`**. Claude Code reads `plugin.json` first, and the [plugin docs](https://code.claude.com/docs/en/plugins/host-marketplace#release-a-new-version) advise against also setting it in the marketplace entry, where it would be silently ignored.
+
+Users only receive a change once the version string changes, so for each release:
+
+1. Bump `version` in `plugins/<name>/.claude-plugin/plugin.json`.
+2. Update the plugin's row in the [Available Plugins](#available-plugins) table to match.
+
+CI checks both: `claude plugin validate --strict` fails if `plugin.json` has no `version` or a marketplace entry declares a different one, and a README check fails if the table disagrees with `plugin.json`. The website reads versions from `plugin.json`.
 
 ## Troubleshooting
 
