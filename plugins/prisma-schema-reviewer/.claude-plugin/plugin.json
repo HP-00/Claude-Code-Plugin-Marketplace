@@ -1,6 +1,6 @@
 {
   "name": "prisma-schema-reviewer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Interactive Prisma schema review with expert guidance on native types, indexes, relations, and referential actions for PostgreSQL",
   "author": {
     "name": "HP-00",
