@@ -12,7 +12,6 @@
       "name": "prisma-schema-reviewer",
       "source": "./plugins/prisma-schema-reviewer",
       "description": "Interactive Prisma schema review with expert guidance on native types, indexes, relations, and referential actions for PostgreSQL",
-      "version": "1.0.1",
       "category": "database",
       "keywords": ["prisma", "postgresql", "database", "schema", "review", "best-practices"]
     },
@@ -20,7 +19,6 @@
       "name": "dependency-security-gate",
       "source": "./plugins/dependency-security-gate",
       "description": "Security gate that intercepts every dependency install or external download (npm/yarn/pnpm/bun/pip/uv/poetry/cargo/gem/brew/apt/dnf/go/pod/curl/wget/aria2c/git clone/huggingface-cli) and forces a structured 11-item security review before allowing the action. Ships a PreToolUse hook + auto-discoverable skill + dependency-research subagent (with native WebFetch/WebSearch fallbacks when Context7/Exa MCPs aren't installed).",
-      "version": "1.1.0",
       "category": "security",
       "keywords": ["security", "supply-chain", "dependencies", "install-gate", "subagent", "hooks", "shai-hulud", "slopsquat"]
     },
@@ -28,7 +26,6 @@
       "name": "minimal-mono-design",
       "source": "./plugins/minimal-mono-design",
       "description": "Minimal monochrome design system — Geist Mono, light/dark/system theme via CSS custom properties with FOUC-free init, terminal-styled components. Optimized for Astro + Tailwind 4 by default; explicit guidance for Next.js (App Router), plain HTML/CSS, and any other CSS framework.",
-      "version": "1.0.0",
       "category": "design",
       "keywords": ["design-system", "monospace", "dark-mode", "light-mode", "geist-mono", "minimalist", "marketplace", "developer-tools"]
     }

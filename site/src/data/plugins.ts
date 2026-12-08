@@ -41,7 +41,9 @@ interface MarketplaceManifest {
     name: string;
     source: string;
     description: string;
-    version: string;
+    // Optional and normally absent: a plugin's version lives in its own
+    // plugin.json, which Claude Code reads first (see getPlugins).
+    version?: string;
     category: string;
     keywords: string[];
   }>;
@@ -49,7 +51,7 @@ interface MarketplaceManifest {
 
 interface PluginManifest {
   name: string;
-  version: string;
+  version?: string;
   description: string;
   author?: { name: string; url?: string };
   repository?: string;
@@ -111,7 +113,9 @@ export function getPlugins(): Plugin[] {
       name: entry.name,
       slug: entry.name,
       description: entry.description,
-      version: entry.version,
+      // plugin.json is where the version is kept, and it is the one Claude
+      // Code installs by; the entry's version is only a fallback.
+      version: pluginManifest?.version ?? entry.version ?? '',
       category: entry.category,
       keywords: entry.keywords,
       author,
