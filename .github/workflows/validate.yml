@@ -1,0 +1,54 @@
+name: Validate plugins
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Read-only token: this workflow only checks the repo, it never writes.
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Test dependency-gate hook
+        # Plain bash + jq (preinstalled on ubuntu-latest); no dependencies.
+        run: bash plugins/dependency-security-gate/tests/dependency-gate.test.sh
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Claude Code CLI (pinned)
+        # Exact version, not a range: the same validator every run, and a
+        # version that has been on the npm `stable` tag for over 72 hours
+        # (2.1.332, published 2026-11-24). `claude plugin validate` needs no
+        # login or API key. Bump deliberately, like any other pin.
+        run: npm install -g @anthropic-ai/claude-code@2.1.332
+
+      - name: Validate marketplace
+        # Checks marketplace.json and the plugins it lists. Exits 1 on
+        # errors; warnings are printed but don't fail the run.
+        run: claude plugin validate .
+
+      - name: Validate each plugin directory
+        # The per-plugin check catches problems the marketplace-level one can
+        # miss (in testing, an invalid plugin.json `name` was only reported
+        # here).
+        run: |
+          status=0
+          for dir in plugins/*/; do
+            [ -f "$dir.claude-plugin/plugin.json" ] || continue
+            echo "::group::$dir"
+            claude plugin validate "$dir" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
