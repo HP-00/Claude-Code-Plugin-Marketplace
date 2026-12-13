@@ -2,12 +2,12 @@
 
 The one record of the site redesign done in Paper. It is updated at each lock, in a docs-only draft PR. Keep it under about 30 KB.
 
-Last updated: 2026-12-13 16:05 UTC, in stop 0 (canvas session 1).
+Last updated: 2026-12-13 16:14 UTC, at the stop 0 lock (end of canvas session 1).
 
 ## Resume here
 
-- **Stop:** 0 · Seed and references. Seed done; the stop 0 questions are answered (rulings 15 to 18).
-- **Waiting on:** 3 to 6 look references, sent by the founder in chat. The agent places them on the Paper page "References", then locks stop 0.
+- **Stop:** 0 · Seed and references is **locked**. Session 2 starts at stop 1.
+- **Handoff:** the board "Handoff · session 1" on the page "0 · Handoffs" in "Plugins · 1 · Work".
 - **Next step:** stop 1 · Direction. Post a brief for each of the three home options (mood, palette, type, direction). Then draw them at 1440, in dark, on the page "1 · Direction".
 - **Review page:** the private claude.ai artifact "HP-00 Plugins · design review". Find it by title in the artifact list. The newest round goes at the top, as a new version.
 - **Paper:** the folder "HP-00 Plugins · design files" in "Projects". Find files by name. Never open an OpenHarbour file.
@@ -38,6 +38,7 @@ New rulings are numbered on from 15, with the founder's words quoted.
 16. **The home options may show each plugin's description and version**, taken from the data. These are not new words. Founder: "2a". (2026-12-13)
 17. **The two bugs are fixed now, in a separate cloud session.** The README list markers and the install command cut off at 390. The agent starts that session; it opens a draft PR; the founder merges it; the agent does not watch it. Founder: "3b open as a separate cloud session you initiate, you create the session opus 5.5. Extra high it will open a pr and I will merge it myself you don't need to watch that session". (2026-12-13)
 18. **No Paper IDs or private links in this record.** The repo is public; sessions find things by name. Founder: "4a". (2026-12-13)
+19. **References reach Paper through a throwaway public branch**, deleted after Paper copies the pictures. Founder: "A". (2026-12-13)
 
 ## Agent decisions I saw
 
@@ -57,8 +58,8 @@ Folder **"HP-00 Plugins · design files"**, inside "Projects". Open only these t
 | File | Page | What is on it |
 |------|------|---------------|
 | Plugins · 0 · Seed and references | Seed | The site as it is today, in dark, rebuilt from the source: `Home · Seed · 1440 · dark`, `Plugin · Seed · 1440 · dark`, `Home · Seed · 390 · dark`, `Plugin · Seed · 390 · dark`. One row, left to right. |
-| | References | Empty. The agent places the founder's 3 to 6 look references here (ruling 15). |
-| Plugins · 1 · Work | 0 · Handoffs | Empty. Holds `Handoff · session N` boards. |
+| | References | 4 boards in one row: `Ref · Exa · 430 · light`, `Ref · Cognition · 430 · light`, `Ref · Cursor · 430 · dark`, `Ref · Factory · 430 · light`. 11 phone screenshots, sent by the founder, with one line on each site. |
+| Plugins · 1 · Work | 0 · Handoffs | `Handoff · session 1`. One board per session. |
 | | 1 · Direction | Empty. Stop 1. |
 | | 2 · Home | Empty. Stop 2. |
 | | 3 · Plugin page | Empty. Stop 3. |
@@ -75,9 +76,18 @@ Artboard names follow `page · option · width · theme`, for example `Home · B
 - Theme follows the system by default; a stored choice overrides it.
 - Live page heights: home is 900 at 1440 (content ends near 475) and 844 at 390. The security-gate page is 8,720 at 1440 and 11,259 at 390.
 
+## What the references say
+
+- **Exa:** one cobalt field, serif headlines, small mono labels, a dotted grid behind the product, one green highlight.
+- **Cognition:** pale grey ground, sans headline over serif body text, black and outlined buttons, hairline frames.
+- **Cursor:** warm near-black ground, plain sans, the product shown as a working window over a painting.
+- **Factory:** off-white ground, big sans headlines, small mono labels, hairline cards, real product UI and a photographed object, one orange dot.
+- **Common thread:** mono becomes the accent (labels, code, numbers), not the whole voice. A bigger display face carries the headlines. The product, shown working, is the picture. One colour moment. Three of the four lead in light; dark still leads here (ruling 4).
+
 ## Open items
 
 1. **README lists show no markers.** Tailwind's preflight sets `list-style: none`, and `.prose-md ol` does not set it back (bullet lists look the same). Seen on the security-gate page. Handed to a separate fix session on 2026-12-13 (ruling 17). It opens its own draft PR, which may also patch `minimal-mono-design` if the skill has the same bug.
 2. **The first install command is cut off at 390.** It scrolls sideways with a hidden scrollbar, so the end of the command is not visible. Same fix session as item 1.
 3. **`minimal-mono-design` v2.0.0** if the round 1 pick leaves mono (ruling 2). A later PR, not canvas work.
 4. **The unused `Eyebrow` component** (`src/components/Eyebrow.astro`) has no styles in `global.css`. Keep or remove in the code session.
+5. **Delete the throwaway branch** `claude/tmp-references-1797178311` on GitHub (ruling 19). The session proxy refuses branch deletes. Paper holds its own copies, so nothing breaks.
