@@ -2,13 +2,13 @@
 
 The one record of the site redesign done in Paper. It is updated at each lock, in a docs-only draft PR. Keep it under about 30 KB.
 
-Last updated: 2026-12-13 19:49 UTC, at the stop 1 lock (end of canvas session 2).
+Last updated: 2026-12-13 20:03 UTC, during stop 2 round 1 (canvas session 3).
 
 ## Resume here
 
-- **Stop:** 1 · Direction is **locked**. Session 3 starts at stop 2 · Home.
+- **Stop:** 2 · Home is **in progress** (canvas session 3). Round 1, the big moves, is on the review page and waits for a letter.
 - **Handoff:** the board "Handoff · session 2" on the page "0 · Handoffs" in "Plugins · 1 · Work".
-- **Next step:** stop 2, round 1, the big moves: fonts, type spacing, a more compact layout, and how the plugins are laid out and grouped. Three options at 1440, one a wild card, drawn on "2 · Home" from `Home · Start · 1440 · viridian`. Keep the colour, grain and painting as locked. Then the parts, then 390.
+- **Next step:** the founder picks A, B or C from stop 2 round 1. Then the parts (type scale, list rows, spacing), then 390, then the stop 2 lock.
 - **Review page:** the private claude.ai artifact "HP-00 Plugins · design review". Find it by title in the artifact list. The newest round goes at the top, as a new version. Every picture has zoom buttons and a full-screen view with a Back button.
 - **Paper:** the folder "HP-00 Plugins · design files" in "Projects". Find files by name. Never open an OpenHarbour file.
 - **Session rule:** one session runs the stops. Start a fresh session at a stop boundary, or at about 500k tokens. Hand off with the artboard "Handoff · session N" and a start prompt in chat.
@@ -20,7 +20,7 @@ Decided by the founder on 2026-12-13.
 1. Round 1 shows three home options: **A** is evolved mono (inside `minimal-mono-design`), **B** is a new identity, **C** is a wild card. The founder picks after seeing them.
 2. If the pick leaves mono, `minimal-mono-design` gets a v2.0.0 that matches the new site, in a later PR. Not canvas-session work.
 3. Wordmark only: "HP-00 / Plugins". No symbol and no logo stop.
-4. Dark leads. Light comes at stop 4. (The locked direction is a light page. Whether to keep one theme only is open; see Open items.)
+4. Dark leads. Light comes at stop 4. (Replaced by ruling 25: one light theme.)
 5. One session at a time runs the stops. Start a fresh session at a stop boundary, or at about 500k tokens of used context. Hand off with a Paper artboard and the next start prompt in chat.
 6. One small record: `docs/design-record.md`, at most about 30 KB, updated at each lock in a docs-only draft PR.
 7. The code session reads Paper live (`get_computed_styles`, `get_jsx` with `includeNodeIds: false`). It commits the tokens and the reference PNGs in the same PR. There is no separate export PR.
@@ -44,6 +44,9 @@ New rulings are numbered on from 15, with the founder's words quoted.
 22. **Generated images are part of this direction.** The agent uses Paper's image generation for the background grain and the painting behind the window (this answers ruling 13's "ask first" for this direction). Founder: "I've got Paper Pro, so use different generation tools that you have there". (2026-12-13)
 23. **The look is locked:** a grainy white page with a green gradient, and a painting with a white macOS terminal centred on it. Picks: green (round 3 b), mixed glows (round 4 b), alpine lake (round 5 b). Founder: "I'm a big fan of the green", "let's make that terminal white", "I want the Mac OS mock up centred in the picture", "This one" (on round 4 b and on round 5 b). (2026-12-13)
 24. **Colour and graphics are done; stop 2 is type and layout.** Fonts, font spacing, a more compact page, how the plugins are laid out and grouped, then mobile. Founder: "the overall color and those graphics are enough. Now we need to think about layout, typography, fonts, how we're gonna lay things out and how it's gonna look on mobile too". (2026-12-13)
+25. **One theme only, light.** No light/dark toggle. This replaces ruling 4. Founder: "Happy with your recs to the questions" (relayed by canvas session 2), then "Happy with your recs" in session 3. (2026-12-13)
+26. **Words approved:** the headline "Plugins for Claude Code." and the line "A collection of Claude Code plugins by HP-00" (`metadata.description` in `marketplace.json`). The NEW marks come off. Same answer as ruling 25. (2026-12-13)
+27. **The background is built in code:** CSS gradients plus a small grain texture, in round 4 b's look. This confirms agent decision 11. Same answer as ruling 25. (2026-12-13)
 
 ## Agent decisions I saw
 
@@ -59,8 +62,8 @@ Decisions the agent made without a ruling. Each was shown to the founder in a st
 8. **One change per variant** (ruling 9) from round 2 on: the layout, type and words of B1 stayed fixed while colour, background and painting changed.
 9. **Single-theme variants drop the light/dark toggle.** The footer keeps only the version.
 10. **Stageshow as guidance, not a dependency.** Benji Taylor's faux-UI guide (benji.org/stageshow), named by the founder, informed the window. It is a React kit, so the canvas phase did not install it. Its rule against a window floating with air on four sides was overruled by the founder (ruling 23: centred).
-11. **The background is built in code**, in round 4 b's look: CSS gradients plus a small grain texture. A generated picture cannot stretch to an 8,700px plugin page. Shown to the founder; not yet confirmed (see Open items).
-12. **Headline in B is the only new line**: "Plugins for Claude Code." (marked NEW on the canvas). The line under it, "A collection of Claude Code plugins by HP-00", is `metadata.description` from `marketplace.json`. Both await the founder's yes (see Open items).
+11. **The background is built in code**, in round 4 b's look: CSS gradients plus a small grain texture. A generated picture cannot stretch to an 8,700px plugin page. Confirmed by ruling 27.
+12. **Headline in B is the only new line**: "Plugins for Claude Code." (marked NEW on the canvas). The line under it, "A collection of Claude Code plugins by HP-00", is `metadata.description` from `marketplace.json`. Both approved by ruling 26.
 
 ## The locked direction (stop 1)
 
@@ -83,6 +86,14 @@ Read from the canvas (`Home · Direction locked · 1440 · viridian`) at the loc
 | 4 | Green background, white terminal | a top band · b mixed · c emerald · d forest · e code gradient · f contours | **b** |
 | 5 | The painting (component) | a ferns · b alpine lake · c green hills · d rainforest · e glasshouse · f aurora | **b** |
 
+## Rounds in stop 2
+
+Artboards are named `Home · 2.<round><option> · 1440 · viridian`. Colour, grain, painting and the white terminal stay as locked.
+
+| Round | What changed | Options | Pick |
+|------|------|------|------|
+| 1 | Type, spacing and the plugin list, 1440 | A Geist tightened, dense list (952px) · B Instrument Serif headline, grouped by category (1,103px) · C wild card, Bricolage Grotesque, one 900px screen | waiting (agent pick: C) |
+
 ## Paper map
 
 Folder **"HP-00 Plugins · design files"**, inside "Projects". Open only these three files (Paper allows remote tools in 4 files at a time).
@@ -93,7 +104,7 @@ Folder **"HP-00 Plugins · design files"**, inside "Projects". Open only these t
 | | References | 4 boards in one row: `Ref · Exa · 430 · light`, `Ref · Cognition · 430 · light`, `Ref · Cursor · 430 · dark`, `Ref · Factory · 430 · light`. 11 phone screenshots, sent by the founder, with one line on each site. |
 | Plugins · 1 · Work | 0 · Handoffs | `Handoff · session 1`, `Handoff · session 2`. One board per session, left to right. |
 | | 1 · Direction | One row per round, top to bottom: `Home · A1/B1/C1 · 1440 · dark`; `Home · B2a–B2d`; `Home · B3a–B3d`; `Home · B4-0` and `Home · B4a–B4f`; `Painting · B5a–B5f · 760`; then `Home · Direction locked · 1440 · viridian`. |
-| | 2 · Home | `Home · Start · 1440 · viridian`, a copy of the locked board. Stop 2 starts here. |
+| | 2 · Home | `Home · Start · 1440 · viridian`, a copy of the locked board, top left. Below it, one row per round: `Home · 2.1A/2.1B/2.1C · 1440 · viridian` (round 1). |
 | | 3 · Plugin page | Empty. Stop 3. |
 | | 4 · System | Empty. Stop 4. |
 | Plugins · 2 · Final | (one page) | Stays empty until the founder signs off. |
@@ -118,12 +129,9 @@ Artboard names follow `page · option · width · theme`, for example `Home · B
 
 ## Open items
 
-1. **One theme only?** Drop the light/dark toggle, which changes ruling 4. The founder said "I'm happy to even remove dark and light mode if that makes sense"; not yet confirmed. Agent pick: yes, one light theme.
-2. **Words awaiting a yes:** the headline "Plugins for Claude Code." (NEW) and the marketplace line from `marketplace.json`. Agent pick: approve both.
-3. **Background as code** (agent decision 11). Agent pick: yes.
-4. **`minimal-mono-design` v2.0.0** is now needed, because the pick left mono (ruling 2). A later PR, not canvas work.
-5. **The unused `Eyebrow` component** (`src/components/Eyebrow.astro`) has no styles in `global.css`. Keep or remove in the code session.
-6. **Delete the throwaway branch** `claude/tmp-references-1797178311` on GitHub (ruling 19). It still exists at this lock. The session proxy refuses branch deletes. Paper holds its own copies, so nothing breaks.
-7. **Assets for the code session:** the painting (export from Paper) and a small tileable grain texture. Check their weight on the page (WebP, lazy where possible).
+1. **`minimal-mono-design` v2.0.0** is now needed, because the pick left mono (ruling 2). A later PR, not canvas work.
+2. **The unused `Eyebrow` component** (`src/components/Eyebrow.astro`) has no styles in `global.css`. Keep or remove in the code session.
+3. **Delete the throwaway branch** `claude/tmp-references-1797178311` on GitHub (ruling 19). It still exists. The session proxy refuses branch deletes. Paper holds its own copies, so nothing breaks.
+4. **Assets for the code session:** the painting (export from Paper) and a small tileable grain texture. Check their weight on the page (WebP, lazy where possible).
 
 Done: the README list markers and the cut-off install command at 390 were fixed in PR #5 (ruling 17), merged on 2026-12-13.
