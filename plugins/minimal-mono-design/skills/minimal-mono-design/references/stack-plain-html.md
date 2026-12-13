@@ -95,7 +95,7 @@ This works as `index.html`. Drop it on any static host (GitHub Pages, Cloudflare
 
     .install {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 0.625rem;
       padding: 0.625rem 0.875rem;
       border: 1px solid var(--color-border);
@@ -108,14 +108,13 @@ This works as `index.html`. Drop it on any static host (GitHub Pages, Cloudflare
     }
     .install:hover { border-color: var(--color-border-hi); }
     .install__prompt { color: var(--color-dim); user-select: none; flex: none; }
+    /* Wrap long commands; centre the first line on the 24px copy button. */
+    .install__prompt, .install__cmd { padding-block: calc((24px - 1lh) / 2); }
     .install__cmd {
       flex: 1;
-      overflow-x: auto;
-      white-space: nowrap;
-      scrollbar-width: none;
       min-width: 0;
+      overflow-wrap: anywhere;
     }
-    .install__cmd::-webkit-scrollbar { display: none; }
 
     .copy-btn {
       flex: none;

@@ -41,7 +41,7 @@ A terminal-styled command line with a copy button. The button cross-fades betwee
 ```css
 .install {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.625rem;
   padding: 0.625rem 0.875rem;
   border: 1px solid var(--color-border);
@@ -59,16 +59,19 @@ A terminal-styled command line with a copy button. The button cross-fades betwee
   user-select: none;
   flex: none;
 }
+/* Long commands wrap rather than scroll out of sight on narrow screens.
+   The padding centres the first line on the 24px copy button, so a
+   one-line box looks the same and the button stays top right. */
+.install__prompt,
+.install__cmd {
+  padding-block: calc((24px - 1lh) / 2);
+}
 .install__cmd {
   flex: 1;
-  overflow-x: auto;
-  white-space: nowrap;
-  scrollbar-width: none;
-  /* min-width: 0 is critical — without it, long commands force the page wider
-     than the viewport because flex items default to min-width: auto (= content). */
+  /* Keeps a long command from pushing the page wider than the viewport. */
   min-width: 0;
+  overflow-wrap: anywhere;
 }
-.install__cmd::-webkit-scrollbar { display: none; }
 
 .copy-btn {
   flex: none;
@@ -115,7 +118,9 @@ document.querySelectorAll("[data-copy]").forEach((btn) => {
 
 **Notes**
 
-- The `min-width: 0` on `.install__cmd` is a known flexbox gotcha — flex items default to `min-width: auto`, which equals their intrinsic content width when `white-space: nowrap` is set. Without overriding this, a long command pushes the page horizontally wider than the viewport.
+- **Long commands wrap; they don't scroll.** A one-line `overflow-x: auto; white-space: nowrap` box with a hidden scrollbar cuts the command off on a phone (`/plugin marketplace add HP-00/Claude-Co…` at 390px) with no sign that more exists. Wrapping keeps the whole command readable at any width. `overflow-wrap: anywhere` lets a long name with no spaces break too. The copy button always copies the full `data-copy` value.
+- `align-items: flex-start` keeps the `$` on the first line and the copy button at the top right when the command wraps. The `padding-block` on `$` and the command (24px button height minus one line, halved) centres the first line on the button, so a one-line box is the same 44px as before. `lh` needs Chrome 109, Safari 16.4 or Firefox 120. Older browsers drop the padding and the text sits about 3px high.
+- The `min-width: 0` on `.install__cmd` is a known flexbox gotcha: flex items default to `min-width: auto`, their content width. Without it, a command that cannot break pushes the page wider than the viewport.
 - The 350ms cross-fade duration was tuned by feel — quick enough to feel responsive, slow enough to read as intentional. Adjust if you have a different tempo target.
 
 ---
