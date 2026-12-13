@@ -111,7 +111,7 @@
   /* Install command — minimal inline-feeling box */
   .install {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.625rem;
     padding: 0.625rem 0.875rem;
     border: 1px solid var(--color-border);
@@ -130,13 +130,18 @@
     user-select: none;
     flex: none;
   }
+  /* Long commands wrap rather than scroll out of sight on narrow screens.
+     The padding centres the first line on the 24px copy button, so a
+     one-line box looks as before and the button stays top right. */
+  .install__prompt,
+  .install__cmd {
+    padding-block: calc((24px - 1lh) / 2);
+  }
   .install__cmd {
     flex: 1;
-    overflow-x: auto;
-    white-space: nowrap;
-    scrollbar-width: none;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
-  .install__cmd::-webkit-scrollbar { display: none; }
 
   .copy-btn {
     flex: none;
@@ -320,6 +325,11 @@
   }
   .prose-md a:hover { text-decoration-color: var(--color-text); }
   .prose-md ul, .prose-md ol { margin: 0.875rem 0; padding-left: 1.5rem; }
+  /* Tailwind's preflight sets list-style: none on every list. Bring the
+     markers back: bullets, circles when nested, numbers. */
+  .prose-md ul { list-style-type: disc; }
+  .prose-md :is(ul, ol) ul { list-style-type: circle; }
+  .prose-md ol { list-style-type: decimal; }
   .prose-md li { margin: 0.25rem 0; }
   .prose-md ul > li::marker { color: var(--color-dim); }
   .prose-md ol > li::marker { color: var(--color-muted); }

@@ -261,6 +261,7 @@ Deploy `dist/` to any static host (Cloudflare Pages, Vercel, Netlify, GitHub Pag
 
 - **`pnpm install` ignoring esbuild/sharp builds**: add `pnpm.onlyBuiltDependencies` to package.json (above), then `pnpm install` again. Without this, `pnpm build` fails because Astro can't run Vite/Sharp.
 - **`{` in markdown gets parsed as JSX**: in `.astro` files, single curly braces in markup are JS expressions. To render literal `{some, thing}` in HTML, escape as `&#123;some, thing&#125;` or wrap in a string template.
-- **Long install commands push the page wider on narrow screens**: see the `min-width: 0` note in `components.md` for `.install__cmd`.
+- **Long install commands cut off or push the page wider on narrow screens**: let `.install__cmd` wrap, with `min-width: 0`. See the install box notes in `components.md`.
+- **README lists show no bullets or numbers**: Tailwind's preflight sets `list-style: none` on `ol` and `ul`. Set `list-style-type` on `.prose-md` lists, as `prose-md.md` does.
 - **Plugin row alignment broken across rows**: the parent `.plugin-list` must be `display: grid` with `display: contents` on rows. See `components.md`.
 - **Subpath deploy serves correctly at slug URL but not at handle/subdomain root**: this is a feature of using `base` in astro.config.mjs — assets are prefixed for the subpath. The bare slug URL won't have the assets at the right path. Treat the canonical URL (with subpath) as the only public URL.

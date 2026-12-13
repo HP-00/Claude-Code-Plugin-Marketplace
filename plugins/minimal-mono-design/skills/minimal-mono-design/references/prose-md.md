@@ -61,6 +61,11 @@ Apply this class to any container holding HTML produced from markdown (e.g. via 
 /* Lists */
 .prose-md ul,
 .prose-md ol { margin: 0.875rem 0; padding-left: 1.5rem; }
+/* Tailwind's preflight sets list-style: none on every list. Bring the
+   markers back: bullets, circles when nested, numbers. */
+.prose-md ul { list-style-type: disc; }
+.prose-md :is(ul, ol) ul { list-style-type: circle; }
+.prose-md ol { list-style-type: decimal; }
 .prose-md li { margin: 0.25rem 0; }
 .prose-md ul > li::marker { color: var(--color-dim); }
 .prose-md ol > li::marker { color: var(--color-muted); }
@@ -140,6 +145,7 @@ Apply this class to any container holding HTML produced from markdown (e.g. via 
 - **All-mono including headings.** Most prose styling pairs a serif/sans display font with a mono inline-code. This system uses mono everywhere — visually quieter, more "developer documentation" feel. Swap headings to a sans display font (Inter, Söhne, etc.) if your content is more editorial.
 - **H2 has a `border-top`.** This carves the page into clear sections without needing decorative dividers. Skips for H1, H3, H4.
 - **Code blocks use `--color-surface`**, not a third tone. Inline `<code>` and block `<pre>` share the same background — distinguishes them from body text but doesn't introduce a new palette entry.
+- **List markers are set explicitly.** Tailwind's preflight (part of `@import "tailwindcss"`) resets `ol` and `ul` to `list-style: none`, so without the `list-style-type` rules READMEs lose their bullets and numbers, and the `::marker` colours have nothing to colour. Keep the rules even without Tailwind; they match the browser defaults.
 - **Tables use uppercase mono headers** (`color: var(--color-muted)`, `font-weight: 500`). Cells use normal body styling. Borders only between rows, not between columns — keeps it scannable.
 - **Long-string handling.** The source site adds `overflow-wrap: anywhere` on plugin description paragraphs to handle long slash-separated identifiers. Apply to specific elements as needed; not added globally to `.prose-md p` because it changes natural prose breaking.
 
