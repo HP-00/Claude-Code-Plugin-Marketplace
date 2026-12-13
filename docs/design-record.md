@@ -2,12 +2,12 @@
 
 The one record of the site redesign done in Paper. It is updated at each lock, in a docs-only draft PR. Keep it under about 30 KB.
 
-Last updated: 2026-12-13 15:22 UTC, at the end of stop 0 (canvas session 1).
+Last updated: 2026-12-13 16:05 UTC, in stop 0 (canvas session 1).
 
 ## Resume here
 
-- **Stop:** 0 · Seed and references. Done, waiting for the founder.
-- **Waiting on:** 3 to 6 look references on the Paper page "References", and answers to the stop 0 questions.
+- **Stop:** 0 · Seed and references. Seed done; the stop 0 questions are answered (rulings 15 to 18).
+- **Waiting on:** 3 to 6 look references, sent by the founder in chat. The agent places them on the Paper page "References", then locks stop 0.
 - **Next step:** stop 1 · Direction. Post a brief for each of the three home options (mood, palette, type, direction). Then draw them at 1440, in dark, on the page "1 · Direction".
 - **Review page:** the private claude.ai artifact "HP-00 Plugins · design review". Find it by title in the artifact list. The newest round goes at the top, as a new version.
 - **Paper:** the folder "HP-00 Plugins · design files" in "Projects". Find files by name. Never open an OpenHarbour file.
@@ -32,9 +32,12 @@ Decided by the founder on 2026-12-13.
 13. Words: the agent may draft new words; the founder approves each line. Mark each new section NEW, at most 2 on each page. No generated images unless the direction needs them, and ask first.
 14. Draft PRs only. The founder merges. Never merge, approve, or turn on auto-merge.
 
-New rulings after 2026-12-13 are numbered on from 15, with the founder's words quoted.
+New rulings are numbered on from 15, with the founder's words quoted.
 
-_None yet._
+15. **References come in chat.** The founder sends links or images in chat, and the agent places them on the page "References". Founder: "1b". (2026-12-13)
+16. **The home options may show each plugin's description and version**, taken from the data. These are not new words. Founder: "2a". (2026-12-13)
+17. **The two bugs are fixed now, in a separate cloud session.** The README list markers and the install command cut off at 390. The agent starts that session; it opens a draft PR; the founder merges it; the agent does not watch it. Founder: "3b open as a separate cloud session you initiate, you create the session opus 5.5. Extra high it will open a pr and I will merge it myself you don't need to watch that session". (2026-12-13)
+18. **No Paper IDs or private links in this record.** The repo is public; sessions find things by name. Founder: "4a". (2026-12-13)
 
 ## Agent decisions I saw
 
@@ -45,7 +48,7 @@ Decisions the agent made without a ruling. Each was shown to the founder in a st
 3. **Inline code in README text** is drawn as word-by-word flowing text with chip boxes, because Paper text cannot hold a background on part of a line. It wraps the same as the browser at 1440 and 390.
 4. **The 390 boards have no phone status bar.** They show the web page only, the same as the screenshots.
 5. **The review page** uses a neutral white (and night) wall with one yellow "Under review" mark, so it does not compete with the designs. Screenshots are WebP copies of the PNGs.
-6. **No Paper IDs or private links in this file.** The repo is public, so this record names files, pages and artboards only. A new session finds them by name.
+6. **No Paper IDs or private links in this file.** The repo is public, so this record names files, pages and artboards only. A new session finds them by name. Confirmed by ruling 18.
 
 ## Paper map
 
@@ -54,7 +57,7 @@ Folder **"HP-00 Plugins · design files"**, inside "Projects". Open only these t
 | File | Page | What is on it |
 |------|------|---------------|
 | Plugins · 0 · Seed and references | Seed | The site as it is today, in dark, rebuilt from the source: `Home · Seed · 1440 · dark`, `Plugin · Seed · 1440 · dark`, `Home · Seed · 390 · dark`, `Plugin · Seed · 390 · dark`. One row, left to right. |
-| | References | Empty. The founder adds 3 to 6 look references. |
+| | References | Empty. The agent places the founder's 3 to 6 look references here (ruling 15). |
 | Plugins · 1 · Work | 0 · Handoffs | Empty. Holds `Handoff · session N` boards. |
 | | 1 · Direction | Empty. Stop 1. |
 | | 2 · Home | Empty. Stop 2. |
@@ -74,7 +77,7 @@ Artboard names follow `page · option · width · theme`, for example `Home · B
 
 ## Open items
 
-1. **README numbered lists show no numbers.** Tailwind's preflight sets `list-style: none`, and `.prose-md ol` does not set it back. Seen on the security-gate page. Fix in the code session.
-2. **The first install command is cut off at 390.** It scrolls sideways with a hidden scrollbar, so the end of the command is not visible.
+1. **README lists show no markers.** Tailwind's preflight sets `list-style: none`, and `.prose-md ol` does not set it back (bullet lists look the same). Seen on the security-gate page. Handed to a separate fix session on 2026-12-13 (ruling 17). It opens its own draft PR, which may also patch `minimal-mono-design` if the skill has the same bug.
+2. **The first install command is cut off at 390.** It scrolls sideways with a hidden scrollbar, so the end of the command is not visible. Same fix session as item 1.
 3. **`minimal-mono-design` v2.0.0** if the round 1 pick leaves mono (ruling 2). A later PR, not canvas work.
 4. **The unused `Eyebrow` component** (`src/components/Eyebrow.astro`) has no styles in `global.css`. Keep or remove in the code session.
