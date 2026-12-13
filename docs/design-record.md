@@ -2,13 +2,13 @@
 
 The one record of the site redesign done in Paper. It is updated at each lock, in a docs-only draft PR. Keep it under about 30 KB.
 
-Last updated: 2026-12-13 20:03 UTC, during stop 2 round 1 (canvas session 3).
+Last updated: 2026-12-13 20:05 UTC, during stop 2 round 2 (canvas session 3).
 
 ## Resume here
 
-- **Stop:** 2 · Home is **in progress** (canvas session 3). Round 1, the big moves, is on the review page and waits for a letter.
+- **Stop:** 2 · Home is **in progress** (canvas session 3). Rounds 1 (type and layout) and 2 (softer green, liquid glass) are on the review page and wait for a letter each.
 - **Handoff:** the board "Handoff · session 2" on the page "0 · Handoffs" in "Plugins · 1 · Work".
-- **Next step:** the founder picks A, B or C from stop 2 round 1. Then the parts (type scale, list rows, spacing), then 390, then the stop 2 lock.
+- **Next step:** the founder picks A, B or C from round 1 and a to e from round 2. Then the parts (type scale, list rows, spacing), then 390, then the stop 2 lock.
 - **Review page:** the private claude.ai artifact "HP-00 Plugins · design review". Find it by title in the artifact list. The newest round goes at the top, as a new version. Every picture has zoom buttons and a full-screen view with a Back button.
 - **Paper:** the folder "HP-00 Plugins · design files" in "Projects". Find files by name. Never open an OpenHarbour file.
 - **Session rule:** one session runs the stops. Start a fresh session at a stop boundary, or at about 500k tokens. Hand off with the artboard "Handoff · session N" and a start prompt in chat.
@@ -47,6 +47,7 @@ New rulings are numbered on from 15, with the founder's words quoted.
 25. **One theme only, light.** No light/dark toggle. This replaces ruling 4. Founder: "Happy with your recs to the questions" (relayed by canvas session 2), then "Happy with your recs" in session 3. (2026-12-13)
 26. **Words approved:** the headline "Plugins for Claude Code." and the line "A collection of Claude Code plugins by HP-00" (`metadata.description` in `marketplace.json`). The NEW marks come off. Same answer as ruling 25. (2026-12-13)
 27. **The background is built in code:** CSS gradients plus a small grain texture, in round 4 b's look. This confirms agent decision 11. Same answer as ruling 25. (2026-12-13)
+28. **Try a softer green and liquid glass.** The background gradient less intense; the terminal and the plugin rows as liquid glass, the painting blurred behind the terminal. Research the best web method. This reopens part of ruling 23. Founder: "experiment with making that background green gradient less intense green, and also trying to incorporate liquid glass elements in that macOS mockup … with the plugin bits as liquid glass as well. Search online for the best way to do this." (2026-12-13)
 
 ## Agent decisions I saw
 
@@ -93,6 +94,9 @@ Artboards are named `Home · 2.<round><option> · 1440 · viridian`. Colour, gra
 | Round | What changed | Options | Pick |
 |------|------|------|------|
 | 1 | Type, spacing and the plugin list, 1440 | A Geist tightened, dense list (952px) · B Instrument Serif headline, grouped by category (1,103px) · C wild card, Bricolage Grotesque, one 900px screen | waiting (agent pick: C) |
+| 2 | Softer green and liquid glass, on C (ruling 28) | a softer green (background washed 50% toward `#F4F6F3`) · b frosted glass terminal · c clear glass terminal · d glass plugin rows · e a + b + d | waiting (agent pick: e) |
+
+**Liquid glass, how it is built (research, 2026-12-13).** Base for every browser: `backdrop-filter: blur() saturate()` (keep the `-webkit-` line for older Safari), a thin white fill, a light 1px edge, inset highlights and a soft shadow. Canvas values in 2.2b: fill `rgba(255,255,255,0.5)`, `blur(22px) saturate(170%)`, edge `rgba(255,255,255,0.65)`, radius 16. Optional enhancement for Chromium only: edge refraction with an SVG `feDisplacementMap` filter in `backdrop-filter: url()`. Safari (so every iPhone browser) and Firefox drop it, and `@supports` cannot detect that, so the frosted base must stand alone. Sources: kube.io "Liquid Glass in the Browser", LogRocket "How to create Liquid Glass effects with CSS and SVG", Josh Comeau "Next-level frosted glass", liquidglassdesign.com "support, performance, fallbacks".
 
 ## Paper map
 
@@ -104,7 +108,7 @@ Folder **"HP-00 Plugins · design files"**, inside "Projects". Open only these t
 | | References | 4 boards in one row: `Ref · Exa · 430 · light`, `Ref · Cognition · 430 · light`, `Ref · Cursor · 430 · dark`, `Ref · Factory · 430 · light`. 11 phone screenshots, sent by the founder, with one line on each site. |
 | Plugins · 1 · Work | 0 · Handoffs | `Handoff · session 1`, `Handoff · session 2`. One board per session, left to right. |
 | | 1 · Direction | One row per round, top to bottom: `Home · A1/B1/C1 · 1440 · dark`; `Home · B2a–B2d`; `Home · B3a–B3d`; `Home · B4-0` and `Home · B4a–B4f`; `Painting · B5a–B5f · 760`; then `Home · Direction locked · 1440 · viridian`. |
-| | 2 · Home | `Home · Start · 1440 · viridian`, a copy of the locked board, top left. Below it, one row per round: `Home · 2.1A/2.1B/2.1C · 1440 · viridian` (round 1). |
+| | 2 · Home | `Home · Start · 1440 · viridian`, a copy of the locked board, top left. Below it, one row per round: `Home · 2.1A/2.1B/2.1C · 1440 · viridian` (round 1); `Home · 2.2a softer`, `2.2b frosted`, `2.2c clear`, `2.2d glass rows`, `2.2e together` (round 2, all on 2.1C). |
 | | 3 · Plugin page | Empty. Stop 3. |
 | | 4 · System | Empty. Stop 4. |
 | Plugins · 2 · Final | (one page) | Stays empty until the founder signs off. |
