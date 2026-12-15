@@ -2,13 +2,13 @@
 
 The one record of the site redesign done in Paper. It is updated at each lock, in a docs-only draft PR. Keep it under about 30 KB.
 
-Last updated: 2026-12-13 22:40 UTC, during stop 2 round 5 (canvas session 3).
+Last updated: 2026-12-15 01:53 UTC, during stop 2 round 6 (canvas session 3).
 
 ## Resume here
 
-- **Stop:** 2 · Home is **in progress** (canvas session 3). Round 5 (scale and width) is on the review page and waits for a letter. Rounds 3 (font) and 4 (terminal colours) wait until the size is set.
+- **Stop:** 2 · Home is **in progress** (canvas session 3). Round 6 (much smaller, one centred column) is on the review page and waits for a letter. Rounds 3 (font) and 4 (terminal colours) wait until the size is set.
 - **Handoff:** the board "Handoff · session 2" on the page "0 · Handoffs" in "Plugins · 1 · Work".
-- **Next step:** the founder picks a width and scale (round 5), then a font (round 3) and a terminal (round 4). Then the parts (type scale, list rows, spacing), then 390, then the stop 2 lock.
+- **Next step:** the founder picks a width and scale (round 6), then a font (round 3) and a terminal (round 4). Then the parts (type scale, list rows, spacing), then 390, then the stop 2 lock.
 - **Review page:** the private claude.ai artifact "HP-00 Plugins · design review". Find it by title in the artifact list. The newest round goes at the top, as a new version. Every picture has zoom buttons and a full-screen view with a Back button.
 - **Paper:** the folder "HP-00 Plugins · design files" in "Projects". Find files by name. Never open an OpenHarbour file.
 - **Session rule:** one session runs the stops. Start a fresh session at a stop boundary, or at about 500k tokens. Hand off with the artboard "Handoff · session N" and a start prompt in chat.
@@ -50,6 +50,7 @@ New rulings are numbered on from 15, with the founder's words quoted.
 28. **Try a softer green and liquid glass.** The background gradient less intense; the terminal and the plugin rows as liquid glass, the painting blurred behind the terminal. Research the best web method. This reopens part of ruling 23. Founder: "experiment with making that background green gradient less intense green, and also trying to incorporate liquid glass elements in that macOS mockup … with the plugin bits as liquid glass as well. Search online for the best way to do this." (2026-12-13)
 29. **Round 1 and 2 verdicts, from comments on the review page.** A is the base, "less bold and everything needs to be tighter and more compact". B's serif is out ("this kind of font needs to be out, but we need to think about other fonts"); C: "Not a fan." Kept from round 2: "Softer green works", "frosted terminal works", "Happy with glass plugin rows". In the terminal: fix the word colours and contrast, no lines under the commands, "remove that empty cursor line", and question the box around the copy icon. (2026-12-13)
 30. **Smaller type, a narrower page, more compact, before the font and colour picks.** Founder: "High level before we even change or make decisions … I feel like all fonts are too big. They can be smaller, we can narrow the page, it can be more compact". (2026-12-13)
+31. **Round 5 is still too big.** Founder: "Everything is still way too big". Round 6 goes to one centred column of 560 to 720, a headline of 13 to 28, text of 12 to 13. (2026-12-15)
 
 ## Agent decisions I saw
 
@@ -99,7 +100,8 @@ Artboards are named `Home · 2.<round><option> · 1440 · viridian`. Colour, gra
 | 2 | Softer green and liquid glass, on C (ruling 28) | a softer green (background washed 50% toward `#F4F6F3`) · b frosted glass terminal · c clear glass terminal · d glass plugin rows · e a + b + d | kept **a, b, d** (ruling 29) |
 | 3 | The font, on the new base (A, 837px, softer green, frosted terminal, glass rows, medium weights) | a Geist · b Inter Tight · c Instrument Sans · d Host Grotesk · e Figtree | waiting (agent pick: c) |
 | 4 | The terminal's word colours (component, 760) | a ink · b green prompt · c forest ink · d green command · e wild card: dark glass, white words | waiting (agent pick: b) |
-| 5 | Scale and width, on 3a (ruling 30) | a 1120 wide, headline 44, names 15, text 13 (741px) · b 960 wide, headline 36, names 14, text 13 (661px) · c 800 wide, hero stacked, headline 36 on one line (804px). Labels and meta 11, commands 12 | waiting (agent pick: b) |
+| 5 | Scale and width, on 3a (ruling 30) | a 1120 wide, headline 44, names 15, text 13 (741px) · b 960 wide, headline 36, names 14, text 13 (661px) · c 800 wide, hero stacked, headline 36 on one line (804px). Labels and meta 11, commands 12 | none: "still way too big" (ruling 31) |
+| 6 | Much smaller, one centred column, hero stacked, two-line plugin rows (ruling 31). Built fresh, not from older boards | a 720 wide, headline 28, names 14, text 12.5 (775px) · b 640 wide, headline 22, names 13, text 12, labels 10.5 (715px) · c 560 wide, one size: headline 13 like the text (673px). Painting band 196 to 240 tall; commands 11 to 12 | waiting (agent pick: b) |
 
 Paper note: on the duplicated boards, the horizontal padding of the Hero and Painting frames will not change through the tools (vertical padding does). The round 5 boards centre the hero's children instead (`justify-content: center`) and give the terminal a fixed width. The code session should build the column as a centred `max-width` container, not from these paddings.
 
@@ -115,7 +117,7 @@ Folder **"HP-00 Plugins · design files"**, inside "Projects". Open only these t
 | | References | 4 boards in one row: `Ref · Exa · 430 · light`, `Ref · Cognition · 430 · light`, `Ref · Cursor · 430 · dark`, `Ref · Factory · 430 · light`. 11 phone screenshots, sent by the founder, with one line on each site. |
 | Plugins · 1 · Work | 0 · Handoffs | `Handoff · session 1`, `Handoff · session 2`. One board per session, left to right. |
 | | 1 · Direction | One row per round, top to bottom: `Home · A1/B1/C1 · 1440 · dark`; `Home · B2a–B2d`; `Home · B3a–B3d`; `Home · B4-0` and `Home · B4a–B4f`; `Painting · B5a–B5f · 760`; then `Home · Direction locked · 1440 · viridian`. |
-| | 2 · Home | `Home · Start · 1440 · viridian`, a copy of the locked board, top left. Below it, one row per round: `Home · 2.1A/2.1B/2.1C · 1440 · viridian` (round 1); `Home · 2.2a softer`, `2.2b frosted`, `2.2c clear`, `2.2d glass rows`, `2.2e together` (round 2, all on 2.1C); `Home · 2.3a Geist` to `2.3e Figtree` (round 3); `Terminal · 2.4a ink` to `2.4e dark glass · 760` (round 4); `Home · 2.5a 1120`, `2.5b 960`, `2.5c 800 stacked` (round 5). |
+| | 2 · Home | `Home · Start · 1440 · viridian`, a copy of the locked board, top left. Below it, one row per round: `Home · 2.1A/2.1B/2.1C · 1440 · viridian` (round 1); `Home · 2.2a softer`, `2.2b frosted`, `2.2c clear`, `2.2d glass rows`, `2.2e together` (round 2, all on 2.1C); `Home · 2.3a Geist` to `2.3e Figtree` (round 3); `Terminal · 2.4a ink` to `2.4e dark glass · 760` (round 4); `Home · 2.5a 1120`, `2.5b 960`, `2.5c 800 stacked` (round 5); `Home · 2.6a 720`, `2.6b 640`, `2.6c 560 one size` (round 6). |
 | | 3 · Plugin page | Empty. Stop 3. |
 | | 4 · System | Empty. Stop 4. |
 | Plugins · 2 · Final | (one page) | Stays empty until the founder signs off. |
