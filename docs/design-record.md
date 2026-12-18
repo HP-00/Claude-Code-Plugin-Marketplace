@@ -2,13 +2,14 @@
 
 The one record of the site redesign done in Paper. It is updated at each lock, in a docs-only draft PR. Keep it under about 30 KB.
 
-Last updated: 2026-12-18 16:33 UTC, during stop 2 rounds 7 and 8 (canvas session 3).
+Last updated: 2026-12-18 18:34 UTC, when the founder paused the redesign (canvas session 3).
 
 ## Resume here
 
-- **Stop:** 2 · Home is **in progress** (canvas session 3). Rounds 7 (page background) and 8 (font at the new size) are on the review page and wait for a letter each. Rounds 3 (font) and 4 (terminal colours) wait until the size is set.
-- **Handoff:** the board "Handoff · session 2" on the page "0 · Handoffs" in "Plugins · 1 · Work".
-- **Next step:** the founder picks a background (round 7) and a font (round 8). Then the terminal colours (round 4, redrawn at the new size), then 390. Then the parts (type scale, list rows, spacing), then 390, then the stop 2 lock.
+- **Status: paused by the founder on 2026-12-18 (ruling 34).** The live site stays as it is. No site code was changed by the redesign; only this file.
+- **Where it stopped:** stop 2 · Home. Size chosen (round 6b, ruling 32). Rounds 7 (page background) and 8 (font) were drawn but not picked.
+- **Handoff:** the board "Handoff · session 3 · paused" on the page "0 · Handoffs" in "Plugins · 1 · Work".
+- **To resume:** start a fresh canvas session from this record and the handoff board. Re-show rounds 7 and 8 and ask for a letter each, then the terminal colours at the new size, then 390.
 - **Review page:** the private claude.ai artifact "HP-00 Plugins · design review". Find it by title in the artifact list. The newest round goes at the top, as a new version. Every picture has zoom buttons and a full-screen view with a Back button.
 - **Paper:** the folder "HP-00 Plugins · design files" in "Projects". Find files by name. Never open an OpenHarbour file.
 - **Session rule:** one session runs the stops. Start a fresh session at a stop boundary, or at about 500k tokens. Hand off with the artboard "Handoff · session N" and a start prompt in chat.
@@ -53,6 +54,7 @@ New rulings are numbered on from 15, with the founder's words quoted.
 31. **Round 5 is still too big.** Founder: "Everything is still way too big". Round 6 goes to one centred column of 560 to 720, a headline of 13 to 28, text of 12 to 13. (2026-12-15)
 32. **Size: round 6b.** One centred 640 column, headline 22, text 12 to 13. Founder: "I prefer the current size of the page at present in terms of fonts and spacing", then "Happy with your recs" (on 1a: round 6b). (2026-12-18)
 33. **Rework the page background and the fonts.** Founder: "I think we need to rework the background of the whole page again. As well as rework the fonts and spacing between fonts". Scope agreed as the agent's picks: six backgrounds mixing green and non-green, and five fonts with a Geist Mono wild card. This reopens ruling 23's background. (2026-12-18)
+34. **The redesign is paused.** The live site stays as it is; remove any redesign code (there is none outside this file). Founder: "I want to scrap the whole redesign actually, I'm happy with how things are, whatever which needs to be removed in terms of code can be, we can come back to this later". (2026-12-18)
 
 ## Agent decisions I saw
 
@@ -100,12 +102,12 @@ Artboards are named `Home · 2.<round><option> · 1440 · viridian`. Colour, gra
 |------|------|------|------|
 | 1 | Type, spacing and the plugin list, 1440 | A Geist tightened, dense list (952px) · B Instrument Serif headline, grouped by category (1,103px) · C wild card, Bricolage Grotesque, one 900px screen | **A**, lighter and tighter (ruling 29) |
 | 2 | Softer green and liquid glass, on C (ruling 28) | a softer green (background washed 50% toward `#F4F6F3`) · b frosted glass terminal · c clear glass terminal · d glass plugin rows · e a + b + d | kept **a, b, d** (ruling 29) |
-| 3 | The font, on the new base (A, 837px, softer green, frosted terminal, glass rows, medium weights) | a Geist · b Inter Tight · c Instrument Sans · d Host Grotesk · e Figtree | waiting (agent pick: c) |
-| 4 | The terminal's word colours (component, 760) | a ink · b green prompt · c forest ink · d green command · e wild card: dark glass, white words | waiting (agent pick: b) |
+| 3 | The font, on the new base (A, 837px, softer green, frosted terminal, glass rows, medium weights) | a Geist · b Inter Tight · c Instrument Sans · d Host Grotesk · e Figtree | not picked, paused (agent pick: c) |
+| 4 | The terminal's word colours (component, 760) | a ink · b green prompt · c forest ink · d green command · e wild card: dark glass, white words | not picked, paused (agent pick: b) |
 | 5 | Scale and width, on 3a (ruling 30) | a 1120 wide, headline 44, names 15, text 13 (741px) · b 960 wide, headline 36, names 14, text 13 (661px) · c 800 wide, hero stacked, headline 36 on one line (804px). Labels and meta 11, commands 12 | none: "still way too big" (ruling 31) |
 | 6 | Much smaller, one centred column, hero stacked, two-line plugin rows (ruling 31). Built fresh, not from older boards | a 720 wide, headline 28, names 14, text 12.5 (775px) · b 640 wide, headline 22, names 13, text 12, labels 10.5 (715px) · c 560 wide, one size: headline 13 like the text (673px). Painting band 196 to 240 tall; commands 11 to 12 | **b** (ruling 32) |
-| 7 | The page background, on 6b (ruling 33) | a white with fine grain · b warm stone `#F2F0EB` · c pale mint wash `#F4F9F6`→`#E2EFE7` · d mist `#F1F4F6`→`#DAE3E8` · e painted blur: the painting as the page background under a frosted layer (`rgba(244,246,243,0.62)`, blur 64) · f dot grid (16px, 14% ink). Grain in a to d is an SVG `feTurbulence` noise tile (220px, alpha 0.10), as the code would build it | waiting (agent pick: e) |
-| 8 | The font at the new size, on 6b | a Geist · b Inter Tight · c Instrument Sans · d Host Grotesk · e wild card: all Geist Mono, headline 17. Headline 22/26 with tracking per face | waiting (agent pick: c) |
+| 7 | The page background, on 6b (ruling 33) | a white with fine grain · b warm stone `#F2F0EB` · c pale mint wash `#F4F9F6`→`#E2EFE7` · d mist `#F1F4F6`→`#DAE3E8` · e painted blur: the painting as the page background under a frosted layer (`rgba(244,246,243,0.62)`, blur 64) · f dot grid (16px, 14% ink). Grain in a to d is an SVG `feTurbulence` noise tile (220px, alpha 0.10), as the code would build it | not picked, paused (agent pick: e) |
+| 8 | The font at the new size, on 6b | a Geist · b Inter Tight · c Instrument Sans · d Host Grotesk · e wild card: all Geist Mono, headline 17. Headline 22/26 with tracking per face | not picked, paused (agent pick: c) |
 
 Paper note: on the duplicated boards, the horizontal padding of the Hero and Painting frames will not change through the tools (vertical padding does). The round 5 boards centre the hero's children instead (`justify-content: center`) and give the terminal a fixed width. The code session should build the column as a centred `max-width` container, not from these paddings.
 
